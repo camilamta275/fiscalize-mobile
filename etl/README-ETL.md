@@ -17,21 +17,20 @@ Os dados brutos são armazenados no MongoDB (camada **bronze**), as tabelas norm
 
 ## Estrutura de pastas
 
+Toda a ETL fica na pasta `etl/`. Os comandos deste documento são executados a partir dela.
+
 ```text
 fiscalize-mobile/
-├── dashboard/
-│   └── app.py                       # Dashboard Streamlit conectado ao Neon
 ├── docs/
-│   └── evidencias/
-│       ├── dashboard_visao_geral.png
-│       ├── dashboard_filtro_tabela.png
-│       └── dashboard_dados_detalhados.png
-└── 
+│   └── evidencias-etl-prefect/      # Prints do dashboard web, do app e do Prefect
+└── etl/
+    ├── dashboard/
+    │   └── app.py                   # Dashboard Streamlit conectado ao Neon
     ├── data/
     │   └── chamados.json            # Fixture legado; não é usado pelo pipeline
     ├── notebooks/
     │   ├── clima.ipynb              # Rascunho exploratório do ETL de clima
-    │   └── populacao.ipynb           # Rascunho exploratório do ETL de população
+    │   └── populacao.ipynb          # Rascunho exploratório do ETL de população
     ├── src/
     │   ├── config.py                # Centralização das configurações
     │   ├── chamados.py              # Leitura de `chamados_raw` e intervalo de datas
@@ -39,22 +38,31 @@ fiscalize-mobile/
     │   ├── load.py                  # Carga dos dados nos destinos
     │   ├── normalize.py             # Normalização de bairros para o padrão IBGE
     │   ├── seed_mongo.py            # Funções para popular as coleções brutas
+    │   ├── spark_session.py         # Criação da sessão Spark
+    │   ├── spark_transform.py       # Camadas silver e gold com Apache Spark
     │   ├── sync_chamados.py         # Sync backend PostgreSQL → `chamados_raw`
-    │   └── transform.py             # Camadas silver e gold (normalização e agregação)
+    │   └── transform.py             # Camadas silver e gold em Pandas (run_etl.py)
     ├── flow_etl.py                  # Pipeline completo com Spark, orquestrado pelo Prefect
     ├── run_etl.py                   # Execução alternativa em Pandas, sem Spark
     ├── serve_etl.py                 # Deployment Prefect com execução diária
+    ├── test_load_mongo.py           # Testes da carga bruta idempotente
+    ├── test_spark_transform.py      # Testes das transformações Spark
+    ├── fiscalize_etl.db             # Banco SQLite local (silver e gold)
     ├── requirements.txt             # Dependências do ETL e dashboard
     ├── .env.example                 # Modelo de configuração sem credenciais reais
     ├── .env                         # Configurações reais, não versionadas
+    ├── APRESENTACAO.md              # Apresentação do produto de dados
+    ├── ORQUESTRCAO_PREFECT.md       # Orquestração da pipeline com Prefect
     └── README-ETL.md                # Documentação do ETL
 ```
 
 Os notebooks em `notebooks/` são materiais exploratórios. Eles não fazem parte do pipeline executável e não são chamados pelo ponto de entrada do ETL.
 
+Documentos complementares: [`APRESENTACAO.md`](APRESENTACAO.md) (visão geral do produto, arquitetura e prints do app) e [`ORQUESTRCAO_PREFECT.md`](ORQUESTRCAO_PREFECT.md) (detalhes da orquestração).
+
 ## Configuração do ambiente
 
-Execute os comandos a seguir a partir da raiz do repositório, `fiscalize-mobile/`.
+Execute os comandos a seguir a partir da pasta `etl/`.
 
 ### 1. Criar e ativar o ambiente virtual
 
@@ -63,7 +71,7 @@ No Windows, utilizando PowerShell:
 ```powershell
 cd etl
 python -m venv .venv
-.\etl\.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 ```
 
 Se o ambiente virtual já estiver criado e ativo, não é necessário recriá-lo.
@@ -71,6 +79,7 @@ Se o ambiente virtual já estiver criado e ativo, não é necessário recriá-lo
 No Linux ou macOS:
 
 ```bash
+cd etl
 python3 -m venv .venv
 source .venv/bin/activate
 ```
@@ -155,7 +164,7 @@ O sync é idempotente: usa o `id` do chamado como `_id` e faz upsert dos registr
 
 ### 2. Executar o pipeline completo
 
-Com o ambiente virtual ativado, a partir da pasta ``:
+Com o ambiente virtual ativado, a partir da pasta `etl/`:
 
 ```bash
 cd etl
@@ -304,9 +313,9 @@ Os indicadores e as visualizações de bairro são atualizados conforme o filtro
 
 ### Executar o dashboard
 
-Com o ambiente virtual ativado e as dependências instaladas, execute na raiz do repositório:
+Com o ambiente virtual ativado e as dependências instaladas, execute a partir da pasta `etl/`:
 
-```powershell
+```bash
 python -m streamlit run dashboard/app.py
 ```
 
@@ -322,15 +331,15 @@ A aplicação depende de uma conexão válida com o Neon e da existência das ta
 
 ### 1. Visão geral do dashboard
 
-![Visão geral do dashboard do Fiscalize](../docs/evidencias/dashboard_visao_geral.png)
+![Visão geral do dashboard do Fiscalize](../docs/evidencias-etl-prefect/dashboard_visao_geral.png)
 
 ### 2. Filtro por bairro e tabela
 
-![Dashboard com filtro por bairro e tabela](../docs/evidencias/dashboard_filtro_tabela.png)
+![Dashboard com filtro por bairro e tabela](../docs/evidencias-etl-prefect/dashboard_filtro_tabela.png)
 
 ### 3. Dados detalhados
 
-![Dados detalhados do dashboard do Fiscalize](../docs/evidencias/dashboard_dados_detalhados.png)
+![Dados detalhados do dashboard do Fiscalize](../docs/evidencias-etl-prefect/dashboard_dados_detalhados.png)
 
 ## ETL de Clima
 
@@ -433,9 +442,9 @@ O fluxo executa, nesta ordem:
 7. `Construir camada gold`: gera `chamados_clima`, `chamados_populacao` e `chamados_clima_diario` a partir da silver.
 8. `Carregar no SQLite` e `Carregar no Neon` da gold.
 
-Para executar o fluxo, a partir da raiz do repositório:
+Para executar o fluxo, a partir da pasta `etl/`:
 
-```powershell
+```bash
 python flow_etl.py
 ```
 
@@ -475,7 +484,7 @@ Copie o valor de `DATABASE_URL` de `backend/.env` para `BACKEND_DATABASE_URL` em
 
 ### `ModuleNotFoundError: No module named 'src'`
 
-Confirme que o ambiente virtual está ativado, que as dependências foram instaladas e que os comandos estão sendo executados a partir da raiz do repositório conforme as instruções.
+Confirme que o ambiente virtual está ativado, que as dependências foram instaladas e que os comandos estão sendo executados a partir da pasta `etl/` conforme as instruções.
 
 ### Chamados excluídos continuam no dashboard
 
@@ -505,7 +514,7 @@ Sintoma: `Python in worker has different version: ... than that in driver`.
 
 Causa: os workers do Spark estavam usando outro interpretador Python.
 
-Solução: `criar_sessao_spark` define `PYSPARK_PYTHON` e `PYSPARK_DRIVER_PYTHON` com o interpretador da venv. Execute o pipeline com a venv ativada. Se o erro persistir, defina as duas variáveis manualmente apontando para `.venv/bin/python` (Linux/macOS) ou `etl\.venv\Scripts\python.exe` (Windows).
+Solução: `criar_sessao_spark` define `PYSPARK_PYTHON` e `PYSPARK_DRIVER_PYTHON` com o interpretador da venv. Execute o pipeline com a venv ativada. Se o erro persistir, defina as duas variáveis manualmente apontando para `.venv/bin/python` (Linux/macOS) ou `.venv\Scripts\python.exe` (Windows).
 
 ### Erro de conexão com o MongoDB
 
