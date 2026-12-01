@@ -1,4 +1,5 @@
 # Created by AI.
+# Updated by AI.
 # TC05 - Geração automática de número de protocolo ao criar uma ocorrência.
 # Fonte: automation/docs/Saidas do Plano de Testes e Backlog/Casos de teste IA/saída-rodada-2.md (TC05).
 #
@@ -68,6 +69,8 @@ env:
 - extendedWaitUntil:
     notVisible: "Calculando…"
     timeout: 20000
+- scrollUntilVisible:
+    element: "Preenchida automaticamente"
 - extendedWaitUntil:
     visible: "Preenchida automaticamente"
     timeout: 15000

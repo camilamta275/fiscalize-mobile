@@ -1,4 +1,5 @@
 # Created by AI.
+# Updated by AI.
 # TC04 - Validação do limite mínimo do campo 'Descrição' (20 caracteres).
 # Fonte: automation/docs/Plano de Testes e Backlog de Automação.md, tabela 4.4
 #   (Análise do Valor Limite: 19 chars inválido, 20 chars válido).
@@ -52,7 +53,6 @@ env:
 - scrollUntilVisible:
     element:
       text: "00000-000"
-    direction: UP
 - tapOn:
     text: "00000-000"
 - inputText: "50050000"
@@ -63,6 +63,9 @@ env:
 - extendedWaitUntil:
     notVisible: "Calculando…"
     timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Preenchida automaticamente"
 - extendedWaitUntil:
     visible: "Preenchida automaticamente"
     timeout: 15000
