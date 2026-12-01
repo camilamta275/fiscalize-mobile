@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| **Produto** | Dashboard ETL (Streamlit web) + tela **Dashboard ETL** no app mobile |
+| **Produto** | **Dashboard ETL** no Fiscalize mobile |
 | **Pergunta que responde** | Quais bairros concentram mais chamados *por habitante*? Chuva e calor influenciam os chamados? |
 | **Fonte do produto** | Banco montado pela pipeline (Neon). **Nunca a API direto.** |
 
@@ -66,6 +66,7 @@ flowchart TD
     A3 --> B3
     BRONZE --> SPARK --> SILVER --> GOLD
     G1 --> P1
+    G1 --> P2
     G2 --> P1
     G2 --> P2 --> P3
 
@@ -78,17 +79,27 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A["1 · Cidadão registra chamado no app"] --> B["PostgreSQL do backend"]
-    B -->|"sync somente leitura<br/>upsert por id"| C["2 · BRONZE<br/>chamados_raw (MongoDB)"]
-    D["Open-Meteo<br/>só busca se faltar intervalo"] --> E["2 · BRONZE<br/>clima_raw"]
-    F["IBGE Censo 2022<br/>só baixa se coleção vazia"] --> G["2 · BRONZE<br/>populacao_ibge_raw"]
-    C & E & G -->|"carga mais recente<br/>por data_extracao"| H["3 · SPARK → SILVER<br/>bairros normalizados · datas locais · nulos tratados"]
-    H -->|"DELETE + INSERT<br/>na mesma transação"| I["Neon: silver_*"]
-    I --> J["4 · SPARK → GOLD<br/>chamados por bairro ÷ população × 1.000<br/>chamados × clima por dia"]
-    J -->|"DELETE + INSERT"| K["Neon: chamados_populacao<br/>chamados_clima_diario"]
-    K --> L["5 · Dashboard Streamlit"]
-    K --> M["5 · Backend → App mobile"]
+    A["Cidadão registra chamado no app"] --> B[("PostgreSQL do backend")]
+    B -->|"1 · Sync<br/>upsert por id"| C[("BRONZE · MongoDB<br/>chamados_raw")]
+    D["Open-Meteo<br/>só busca se faltar intervalo"] -->|"2 · Extract"| E[("BRONZE · MongoDB<br/>clima_raw")]
+    F["IBGE Censo 2022<br/>só baixa se coleção vazia"] -->|"2 · Extract"| G[("BRONZE · MongoDB<br/>populacao_ibge_raw")]
+
+    C & E & G -->|"lê a carga mais recente<br/>(data_extracao)"| H{{"3 · Spark LIMPA<br/>bairro sem acento · data local de Recife · nulos tratados"}}
+    H -->|"grava<br/>DELETE + INSERT"| I[("SILVER · Neon (PostgreSQL)<br/>silver_chamado<br/>silver_clima_diario<br/>silver_bairro_populacao")]
+
+    I -->|"lê só a silver"| J{{"4 · Spark AGREGA<br/>chamados ÷ população × 1.000<br/>chamados × clima por dia"}}
+    J -->|"grava<br/>DELETE + INSERT"| K[("GOLD · Neon (PostgreSQL)<br/>chamados_populacao<br/>chamados_clima_diario<br/>chamados_clima")]
+
+    K -->|"5 · lê"| L["Dashboard Streamlit"]
+    K -->|"5 · lê"| M["Backend → App mobile"]
+
+    classDef tabela fill:#e8f1ff,stroke:#2f6fd6,color:#000
+    classDef spark fill:#fff3d6,stroke:#e08a00,color:#000
+    class B,C,E,G,I,K tabela
+    class H,J spark
 ```
+
+**Como ler:** cilindros azuis são **tabelas guardadas** (onde o dado fica). Hexágonos laranja são o **Spark trabalhando** (lê uma camada, transforma, grava a próxima). **Neon** é o PostgreSQL na nuvem que guarda silver e gold. O texto nas setas diz o que passa ou como é gravado. A gold lê **só a silver**, nunca o bronze direto. No `run_etl.py`, silver e gold também são gravadas no SQLite local.
 
 ### O que acontece em cada etapa
 
@@ -102,25 +113,7 @@ flowchart TD
 
 ---
 
-## 4. Checklist de requisitos
-
-| Requisito | Status | Como |
-|---|:-:|---|
-| Dados vêm de **APIs públicas** | ✅ | Open-Meteo (clima) e IBGE (população) |
-| Passam pela **pipeline do grupo** | ✅ | `flow_etl.py` |
-| Produto lê do **banco**, não da API | ✅ | Streamlit e backend consultam as tabelas gold no Neon |
-| Web **ou** mobile | ✅ | Os dois: Streamlit + app mobile |
-| **Bronze** (bruto no MongoDB) | ✅ | `chamados_raw`, `clima_raw`, `populacao_ibge_raw` |
-| **Silver** (tratado no Neon) | ✅ | `silver_chamado`, `silver_clima_diario`, `silver_bairro_populacao` |
-| **Gold** (agregado para o produto) | ✅ | `chamados_populacao`, `chamados_clima_diario`, `chamados_clima` |
-| **Cargas idempotentes** | ✅ | Ver seção 5 |
-| **Transformação com Spark** | ✅ | `src/spark_transform.py` |
-| **Orquestração com Prefect** | ✅ | Flow + deployment agendado |
-| **Credenciais fora do código** | ✅ | `.env` (não versionado) + `src/config.py` |
-
----
-
-## 5. Idempotência — rodar de novo não duplica
+## 4. Idempotência — rodar de novo não duplica
 
 | Camada | Mecanismo |
 |---|---|
@@ -130,7 +123,7 @@ flowchart TD
 
 ---
 
-## 6. Orquestração — Prefect
+## 5. Orquestração — Prefect
 
 ```mermaid
 flowchart LR
@@ -148,25 +141,45 @@ flowchart LR
 - **Execução manual:** `python flow_etl.py`
 - **Execução sem Spark/Prefect:** `python run_etl.py` (mesma lógica em Pandas)
 
----
+### Fluxo do `run_etl.py`
 
-## 7. Credenciais
+Função `run_etl()`: executa o medallion completo em um único processo. O sync dos chamados é uma etapa separada (`python -m src.sync_chamados`).
 
-```text
-.env  (não versionado)          .env.example  (versionado, sem segredos)
-   │                                  │
-   └──► src/config.py ◄───────────────┘
-              │
-              └──► usado por sync, extract, load e flow
+```mermaid
+flowchart TD
+    START(["run_etl()"]) --> INIT["Instancia Extract · Transform · Load · Seed_Mongo"]
+    INIT --> E1["Etapa 1 · busca_chamados<br/>lê chamados_raw (MongoDB)"]
+    E1 --> INT["intervalo_chamados<br/>data_inicio → data_fim"]
+
+    INT --> GC["garantir_clima"]
+    GC --> GC1{"clima_raw cobre<br/>o intervalo?"}
+    GC1 -->|"não, vazio ou<br/>carregar_clima_da_api"| GC2["Seed_Mongo: busca Open-Meteo<br/>e salva em clima_raw"]
+    GC1 -->|sim| GC3["usa clima_raw existente"]
+
+    INT --> GP["garantir_populacao"]
+    GP --> GP1{"populacao_ibge_raw<br/>vazia?"}
+    GP1 -->|"sim ou<br/>carregar_populacao_da_api"| GP2["Seed_Mongo: baixa IBGE<br/>e salva em populacao_ibge_raw"]
+    GP1 -->|não| GP3["usa populacao_ibge_raw existente"]
+
+    GC2 & GC3 & GP2 & GP3 --> E2["Etapa 2 · Silver (Transform)<br/>silver_chamado · silver_clima_diario · silver_bairro_populacao"]
+    E2 --> L1["carregar_tabelas<br/>SQLite + Neon"]
+    L1 --> E3["Etapa 3 · Gold (Transform, a partir da silver)<br/>chamados_clima · chamados_populacao · chamados_clima_diario"]
+    E3 --> L2["carregar_tabelas<br/>SQLite + Neon"]
+    L2 --> END(["finally: ext.close() · ld.close()"])
 ```
 
-`MONGODB_URI` · `DATABASE_URL` (Neon) · `BACKEND_DATABASE_URL` (somente leitura)
+| Etapa | Função | O que faz |
+|---|---|---|
+| 1 | `busca_chamados` · `intervalo_chamados` | Lê o bronze e define o intervalo de datas necessário para o clima |
+| 1 | `garantir_clima` · `garantir_populacao` | Só chama Open-Meteo / IBGE se faltar cobertura (ou se forçado por parâmetro) |
+| 2 | `build_silver_*` + `carregar_tabelas` | Trata o bronze e grava silver no SQLite e no Neon |
+| 3 | `build_gold_*` + `carregar_tabelas` | Gera gold só a partir da silver e grava no SQLite e no Neon |
 
-Nenhum módulo lê variável de ambiente por conta própria. Tudo passa por `config.py`.
+Variante `run_populacao()`: lê os chamados, garante a população, reconstrói `silver_chamado` e `silver_bairro_populacao` e regrava apenas `chamados_populacao`. Não consulta o clima.
 
 ---
 
-## 8. Como rodar e atualizar o dashboard no app
+## 6. Como rodar e atualizar o dashboard no app
 
 ### Rodar a pipeline completa (ordem recomendada)
 
@@ -203,20 +216,7 @@ Depois, no app: **puxe a tela do Dashboard ETL para baixo** ou toque no ícone d
 
 ---
 
-## 9. Stack
-
-| Camada | Tecnologia |
-|---|---|
-| Fontes | Open-Meteo · IBGE Censo 2022 · PostgreSQL (backend) |
-| Bronze | MongoDB Atlas |
-| Transformação | Apache Spark 4.0.1 (Java 17/21) |
-| Silver / Gold | Neon (PostgreSQL) + SQLite local |
-| Orquestração | Prefect |
-| Produto | Streamlit · App mobile (via backend) |
-
----
-
-## 10. Resultado — Dashboard ETL no app
+## 7. Resultado — Dashboard ETL no app
 
 Tela **Dashboard ETL** do app mobile, lendo as tabelas gold do Neon via backend.
 
@@ -243,11 +243,43 @@ Tela **Dashboard ETL** do app mobile, lendo as tabelas gold do Neon via backend.
 
 > O dado do app (Open-Meteo + IBGE + chamados) chega via pipeline. O app só lê o Neon.
 
+---
+
+## 8. Stack
+
+| Camada | Tecnologia |
+|---|---|
+| Fontes | Open-Meteo · IBGE Censo 2022 · PostgreSQL (backend) |
+| Bronze | MongoDB Atlas |
+| Transformação | Apache Spark 4.0.1 (Java 17/21) |
+| Silver / Gold | Neon (PostgreSQL) + SQLite local |
+| Orquestração | Prefect |
+| Produto | Streamlit · App mobile (via backend) |
 
 ---
 
-## 11. Limitações conhecidas
+## 9. Checklist de requisitos
+
+| Requisito | Status | Como |
+|---|:-:|---|
+| Dados vêm de **APIs públicas** | ✅ | Open-Meteo (clima) e IBGE (população) |
+| Passam pela **pipeline do grupo** | ✅ | `flow_etl.py` |
+| Produto lê do **banco**, não da API | ✅ | Streamlit e backend consultam as tabelas gold no Neon |
+| Web **ou** mobile | ✅ | Os dois: Streamlit + app mobile |
+| **Bronze** (bruto no MongoDB) | ✅ | `chamados_raw`, `clima_raw`, `populacao_ibge_raw` |
+| **Silver** (tratado no Neon) | ✅ | `silver_chamado`, `silver_clima_diario`, `silver_bairro_populacao` |
+| **Gold** (agregado para o produto) | ✅ | `chamados_populacao`, `chamados_clima_diario`, `chamados_clima` |
+| **Cargas idempotentes** | ✅ | Ver seção 5 |
+| **Transformação com Spark** | ✅ | `src/spark_transform.py` |
+| **Orquestração com Prefect** | ✅ | Flow + deployment agendado |
+| **Credenciais fora do código** | ✅ | `.env` (não versionado) + `src/config.py` |
+
+---
+
+## 10. Limitações conhecidas
 
 - O sync não remove chamados apagados no backend (soft-delete continua no bronze, na silver e no dashboard).
 - Rodar só o sync **não** atualiza o dashboard. É preciso rodar a pipeline (ou a etapa de população).
 - Clima de datas muito recentes pode ficar nulo até a Open-Meteo publicar o histórico.
+
+---
