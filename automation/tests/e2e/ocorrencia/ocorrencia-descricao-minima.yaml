@@ -76,6 +76,10 @@ env:
       id: "demand-submit"
 - tapOn:
     id: "demand-submit"
+- scrollUntilVisible:
+    element:
+      id: "demand-description"
+    direction: UP
 - extendedWaitUntil:
     visible: "Descrição deve ter no mínimo 20 caracteres"
     timeout: 10000
