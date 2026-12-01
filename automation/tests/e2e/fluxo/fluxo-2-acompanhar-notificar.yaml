@@ -49,6 +49,11 @@ appId: br.com.fiscalize.mobile
 - assertVisible: "Meu perfil"
 - tapOn: "Notificações"
 - extendedWaitUntil:
+    visible: "Notificações"
+    timeout: 15000
+- extendedWaitUntil:
     visible: "Status da ocorrência atualizado"
     timeout: 15000
-- assertVisible: "está ${FLUXO_STATUS_ESPERADO}"
+- extendedWaitUntil:
+    visible: "está ${FLUXO_STATUS_ESPERADO}"
+    timeout: 15000
