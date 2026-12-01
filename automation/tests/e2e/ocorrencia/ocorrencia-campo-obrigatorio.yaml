@@ -1,4 +1,5 @@
 # Created by AI.
+# Updated by AI.
 # TC05 / TS05 - tentativa de envio de ocorrência sem preencher o campo obrigatório título.
 appId: br.com.fiscalize.mobile
 env:
@@ -41,5 +42,8 @@ env:
     visible: "Título deve ter no mínimo 5 caracteres"
     timeout: 10000
 - assertVisible: "Descrição deve ter no mínimo 20 caracteres"
+- scrollUntilVisible:
+    element:
+      text: "Selecione uma categoria"
 - assertVisible: "Selecione uma categoria"
 - assertNotVisible: "Ocorrência registrada!"
