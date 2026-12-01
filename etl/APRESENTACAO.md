@@ -16,6 +16,13 @@
 
 ## 2. Arquitetura
 
+O pipeline executa, nesta ordem:
+
+1. **Bronze:** sincroniza os chamados do backend e lê `chamados_raw`, garantindo as cargas brutas de clima (`clima_raw`) e população (`populacao_ibge_raw`) no MongoDB.
+2. **Silver:** monta `silver_chamado`, `silver_clima_diario` e `silver_bairro_populacao` com Apache Spark.
+3. **Gold:** gera `chamados_clima`, `chamados_populacao` e `chamados_clima_diario` exclusivamente a partir das tabelas silver, também com Apache Spark.
+4. **Load:** grava silver e gold no SQLite local e no Neon.
+
 ```mermaid
 flowchart TD
     subgraph FONTES["FONTES"]
