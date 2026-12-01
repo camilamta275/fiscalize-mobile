@@ -58,6 +58,11 @@ env:
 - inputText: "50050000"
 - hideKeyboard
 - extendedWaitUntil:
+    notVisible: "Buscando endereço…"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Rua da Aurora"
+- extendedWaitUntil:
     visible: "Rua da Aurora"
     timeout: 20000
 - extendedWaitUntil:
