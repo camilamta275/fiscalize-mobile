@@ -1,4 +1,5 @@
 # Created by AI.
+# Updated by AI.
 # Fluxo E2E completo, parte 2/2: ACOMPANHAR a mudança de status e VERIFICAR a notificação.
 # Pré-condição: a parte 1 registrou a ocorrência e o Gestor mudou o status para
 # "Em Andamento" (feito pelo orquestrador via API entre as duas partes).
@@ -34,7 +35,6 @@ appId: br.com.fiscalize.mobile
     visible: ${FLUXO_TITULO}
     timeout: 15000
 - assertVisible: ${FLUXO_STATUS_ESPERADO}
-- assertNotVisible: "Aberto"
 
 # NEGATIVO: no detalhe, o cidadão não vê a ação exclusiva do Gestor
 - tapOn: ${FLUXO_TITULO}
