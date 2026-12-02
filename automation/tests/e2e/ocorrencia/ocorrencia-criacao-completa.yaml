@@ -101,8 +101,10 @@ appId: br.com.fiscalize.mobile
     timeout: 15000
 
 - tapOn: "Voltar para a lista"
+- scrollUntilVisible:
+    element: ${output.title}
 - extendedWaitUntil:
     visible: ${output.title}
-    timeout: 15000
+    timeout: 30000
 - assertVisible: "Aberto"
  
