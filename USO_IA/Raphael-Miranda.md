@@ -2089,3 +2089,15 @@ Após o término da atividade, preencher todos os campos abaixo:
 - **Etapa da atividade:** Revisão, atualização e validação documental.
 - **Tipo de contribuição da IA:** Comparação do README com as configurações e guias dos módulos mobile, backend, automação, ETL e MCP; correção e atualização do texto.
 - **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0172
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `mobile/README.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Corrigidos os comandos EAS para usar o pacote oficial `eas-cli` via npx, e atualizados os requisitos de Node.js.
+- **Tratamento de dados pessoais:** Sim — apenas o nome do revisor foi registrado; nenhum dado pessoal de cidadão foi acessado ou processado.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Corrigir as instruções de build que falharam ao executar `npx eas`.
+- **Etapa da atividade:** Diagnóstico e atualização documental.
+- **Tipo de contribuição da IA:** Verificação da instalação e atualização das instruções de autenticação, build, OTA e versão mínima de Node.js do EAS.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.

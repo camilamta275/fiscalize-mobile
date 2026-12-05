@@ -43,8 +43,10 @@ This command will move the starter code to the **app-example** directory and cre
 O caminho principal de entrega é o EAS Build. O perfil `preview` gera um **APK
 Android instalável**; o `production` gera o binário de loja.
 
-Pré-requisitos: Node 20+, `npm install`, conta Expo e sessão iniciada
-(`npx eas login`) ou `EXPO_TOKEN` exportado.
+Pré-requisitos: Node.js 22+ (o EAS CLI também aceita Node 20.18.3+, mas o
+suporte ao Node 20 está depreciado), `npm install` e uma conta Expo. Use
+`npx eas-cli@latest` para executar o EAS CLI sem instalação global; se preferir,
+instale-o com `npm install --global eas-cli` e use o comando `eas`.
 
 | Perfil (`eas.json`) | Distribuição | Saída |
 |---|---|---|
@@ -55,18 +57,18 @@ Pré-requisitos: Node 20+, `npm install`, conta Expo e sessão iniciada
 ```bash
 cd mobile
 npm install
-npx eas login            # ou: export EXPO_TOKEN=...
-npx eas whoami
+npx eas-cli@latest login # ou: export EXPO_TOKEN=...
+npx eas-cli@latest whoami
 
 # APK Android para teste interno
-npx eas build --platform android --profile preview
+npx eas-cli@latest build --platform android --profile preview
 
 # Produção (AAB Android e IPA iOS)
-npx eas build --platform android --profile production
-npx eas build --platform ios --profile production
+npx eas-cli@latest build --platform android --profile production
+npx eas-cli@latest build --platform ios --profile production
 
 # Development client
-npx eas build --platform android --profile development
+npx eas-cli@latest build --platform android --profile development
 ```
 
 Por padrão o app usa a API publicada em `https://fiscalize-backend.onrender.com`
@@ -76,7 +78,7 @@ apontar para outra instância — inclusive a local — defina
 no bundle:
 
 ```bash
-EXPO_PUBLIC_API_BASE_URL=http://localhost:3000 npx eas build --platform android --profile preview
+EXPO_PUBLIC_API_BASE_URL=http://localhost:3000 npx eas-cli@latest build --platform android --profile preview
 ```
 
 ### Build local (sem EAS)
@@ -133,7 +135,7 @@ os perfis `development`, `preview` e `production` usam canais homônimos.
 
 ```bash
 set EXPO_PUBLIC_EAS_PROJECT_ID=seu-project-id
-npx eas update --channel preview --message "Atualização do app"
+npx eas-cli@latest update --channel preview --message "Atualização do app"
 ```
 
 O token e o refresh token permanecem no `SecureStore`. A última lista e os
