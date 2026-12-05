@@ -1,18 +1,20 @@
 <!-- Created by AI. -->
+<!-- Updated by AI. -->
 
 # Runbook — Restauração do banco de dados do Fiscalize
 
 | Item | Valor |
 |---|---|
-| Requisitos atendidos | RNF-SEC-05 (backup cifrado com AES-256) e RNF-SEC-15 (backup e recuperação) |
+| Requisitos relacionados | RNF-SEC-05 (backup cifrado com AES-256) e RNF-SEC-15 (backup e recuperação) |
 | Escopo | Banco principal do backend (`DATABASE_URL`, PostgreSQL acessado pelo Prisma) |
 | Fora do escopo | Banco do ETL no Neon (`ETL_DATABASE_URL`). Ver a seção 9 |
-| Scripts | [`ops/backup/`](../../ops/backup/) |
-| Workflow | [`.github/workflows/backup.yml`](../../.github/workflows/backup.yml) |
-| Documento técnico | [IMPLEMENTACAO-RNF-SEC-05-13-14-15-16.md](Planos%20de%20implenta%C3%A7%C3%A3o/IMPLEMENTACAO-RNF-SEC-05-13-14-15-16.md) |
+| Scripts | [`ops/backup/`](../../../ops/backup/) |
+| Workflow | [`.github/workflows/backup.yml`](../../../.github/workflows/backup.yml) |
+| Documento técnico | [IMPLEMENTACAO-RNF-SEC-05-13-14-15-16.md](../Planos%20de%20implementa%C3%A7%C3%A3o/IMPLEMENTACAO-RNF-SEC-05-13-14-15-16.md) |
 
-Itens marcados com **TODO** dependem de informações que ainda não temos, como
-o provedor do banco de produção. Não preencha esses itens por suposição.
+O responsável confirmou em 05/12/2026 que o banco principal da API está no
+Neon. A URL de conexão e a passphrase são segredos: configure-as diretamente
+no GitHub Actions e nunca as registre neste runbook, no repositório ou no chat.
 
 ## 1. Quando usar
 
@@ -30,11 +32,24 @@ dados necessários. **Nunca restaure por cima do banco em uso.** O
 | Meta | Valor | Origem |
 |---|---|---|
 | RPO (perda máxima de dados) | 24 horas | Backup diário às 06:47 UTC (03:47 em Recife) |
-| RTO (tempo máximo para voltar) | **TODO** | Medir no primeiro exercício (seção 8) e registrar aqui |
+| RTO (tempo para o serviço voltar após uma falha) | **Meta: até 4 horas; ainda não medido** | Seguir o [plano de teste da RNF-SEC-17](../Planos%20de%20implementa%C3%A7%C3%A3o/IMPLEMENTACAO-RNF-SEC-17.md), medir num exercício controlado (seção 8) e registrar aqui |
 | Retenção | 30 dias | `retention-days: 30` no artefato do workflow |
 
 A redação atual da RNF-SEC-15 pede backups diários e recuperação "sem perda de
 dados históricos". Com backup diário, a perda máxima é de até 24 horas de dados.
+
+**O que significa RTO:** é o tempo entre o início de uma recuperação e o
+momento em que o serviço volta a funcionar. A meta registrada para este projeto
+é no máximo 4 horas. O restore automático do Actions verifica que o backup pode
+ser aberto num banco temporário, mas não cronometra a recuperação do serviço
+completo; por isso, o RTO ainda precisa ser medido num exercício controlado.
+
+**O que significa 99,5% de disponibilidade:** o serviço deve estar acessível
+por pelo menos 99,5% do mês. Num mês de 30 dias, isso permite cerca de 3 horas
+e 36 minutos de indisponibilidade acumulada. A comprovação requer um monitor
+externo ao Render, relatórios mensais e uma regra documentada para calcular o
+tempo indisponível. Esse monitor ainda não está configurado; seguir o
+[plano futuro de monitoramento externo](../Planos%20de%20implementa%C3%A7%C3%A3o/IMPLEMENTACAO-RNF-SEC-15-DISPONIBILIDADE.md).
 Recuperação sem nenhuma perda exige PITR (arquivamento contínuo de WAL), que
 depende do provedor. Ver a proposta de redação no documento técnico.
 
@@ -44,16 +59,21 @@ depende do provedor. Ver a proposta de redação no documento técnico.
   já traz `pg_dump`, `pg_restore`, `psql` e `gpg`.
 - GitHub CLI (`gh`) autenticado, com acesso ao repositório
   `camilamta275/fiscalize-mobile`.
-- A **passphrase** do backup (secret `BACKUP_PASSPHRASE`). O GitHub não
-  permite ler um secret depois de cadastrado, então a passphrase precisa estar
-  guardada fora do GitHub. **TODO:** definir quem guarda a passphrase e onde
-  (por exemplo, o cofre de senhas do grupo), com pelo menos duas pessoas com
-  acesso.
-- Um **banco novo e vazio** para receber o restore. **TODO:** documentar como
-  criar um banco no provedor de produção (Render Postgres ou outro, ainda não
-  confirmado).
-- A versão do Postgres de produção. Defina `PG_VERSION` com a mesma versão ou
-  uma maior. **TODO:** confirmar a versão.
+- O secret `BACKUP_DATABASE_URL` deve conter a URL do **banco principal da API
+  no Neon**, de preferência usando um usuário dedicado com apenas as permissões
+  necessárias para ler os dados do backup. Não use a URL do banco separado do
+  ETL (`ETL_DATABASE_URL`).
+- O secret `BACKUP_PASSPHRASE` contém a chave usada pelo GPG. O GitHub não
+  permite ler o valor depois de cadastrado; mantenha a mesma passphrase num
+  cofre seguro fora do GitHub e acessível aos responsáveis. Cada artefato só
+  pode ser decifrado com a passphrase usada para criá-lo; ao rotacioná-la,
+  preserve a chave anterior enquanto houver artefatos correspondentes.
+- Um **banco novo e vazio** para receber o restore. Nunca restaure por cima do
+  banco principal em uso.
+- A versão PostgreSQL de produção informada pelo responsável é `18.7
+  (3190d2f)`. Configure a variável de Actions `BACKUP_PG_VERSION` com a major
+  `18`; o padrão atual do workflow é 16, que não é suficiente para esse
+  servidor.
 
 ## 4. Obter o backup
 
@@ -62,8 +82,8 @@ com o nome `backup-fiscalize-<run_id>`. Cada artefato contém o arquivo
 `fiscalize-<AAAAMMDDTHHMMSSZ>.dump.gpg` e o `.sha256` correspondente.
 
 ```bash
-# Lista as execuções do backup de produção (as agendadas aparecem como "schedule").
-gh run list --repo camilamta275/fiscalize-mobile --workflow backup.yml --event schedule --limit 10
+# Lista execuções manuais e agendadas do workflow.
+gh run list --repo camilamta275/fiscalize-mobile --workflow backup.yml --limit 10
 
 # Baixa o artefato da execução escolhida para ./backups
 gh run download <run_id> --repo camilamta275/fiscalize-mobile \
@@ -80,7 +100,7 @@ daquele backup e serve de referência na seção 6.
 ## 5. Restaurar
 
 ```bash
-export PG_VERSION=16                      # TODO: versão do Postgres de produção
+export PG_VERSION=18                      # Neon: versão major de produção
 export BACKUP_DIR=./backups
 export BACKUP_PASSPHRASE='<passphrase>'   # nunca grave no histórico do shell
 export TARGET_DATABASE_URL='postgresql://<usuario>:<senha>@<host>:<porta>/<banco_novo>?sslmode=require'
@@ -152,17 +172,25 @@ migrations do código em produção (`backend/prisma/migrations`).
 - **Automático:** o job `producao` do workflow restaura todo dia o backup
   recém-gerado num Postgres temporário do CI e compara com a origem. Uma
   falha nesse job significa que o backup do dia não é confiável.
-- **Atenção: hoje o job `producao` está inativo.** Ele só roda depois que os
-  secrets `BACKUP_DATABASE_URL` e `BACKUP_PASSPHRASE` forem cadastrados no
-  repositório. Até lá, **não existe backup automático de produção**: o
-  workflow só registra o aviso "Backup de produção desativado". Antes de
-  cadastrar os secrets, é preciso **confirmar a versão do Postgres de
-  produção** e, se não for 16, criar a variável `BACKUP_PG_VERSION` com essa
-  versão. Com um `pg_dump` mais antigo que o servidor, o backup falha
-  (`server version mismatch`).
-- **Manual (recomendado mensalmente):** executar as seções 4 a 6 num banco
-  descartável, cronometrar o tempo total e registrar o resultado e o RTO
-  medido na tabela abaixo.
+- **Execução de produção validada:** a execução manual [#45, em
+  05/12/2026](https://github.com/camilamta275/fiscalize-mobile/actions/runs/47556161843)
+  passou nos três jobs e publicou o artefato `backup-fiscalize-47556161843`.
+  O job de produção restaurou o backup num Postgres temporário. A versão Neon
+  `18.7` foi usada com `BACKUP_PG_VERSION=18`.
+- O [histórico do workflow no Actions](https://github.com/camilamta275/fiscalize-mobile/actions/workflows/backup.yml)
+  confirma execuções agendadas bem-sucedidas de 19 a 30/11 e de 02 a
+  05/12/2026. Não há execução agendada listada em 01/12. A [execução agendada
+  de 05/12](https://github.com/camilamta275/fiscalize-mobile/actions/runs/47539052325)
+  também passou. Assim, a rotina diária está em funcionamento; continue
+  acompanhando o histórico para identificar qualquer dia sem execução ou falha.
+- O restore automático é uma verificação do backup, não um exercício completo
+  de recuperação do serviço. Para medir o RTO, faça pelo menos trimestralmente
+  (conforme RNF-SEC-18; este runbook recomenda mensalmente) uma restauração
+  controlada num ambiente separado, cronometre desde o início do procedimento
+  até o serviço estar utilizável (por exemplo, `/health` saudável e login de
+  teste aprovado) e registre o resultado. Nunca restaure por cima da produção.
+- **Registro:** use as seções 4 a 6 num ambiente descartável e preencha a
+  tabela abaixo com a data, o responsável, o backup usado, o tempo e o resultado.
 
 | Data | Responsável | Backup usado | Tempo total | Resultado |
 |---|---|---|---|---|

@@ -1,4 +1,5 @@
 <!-- Created by AI. -->
+<!-- Updated by AI. -->
 
 # Arquitetura de autenticação e autorização
 
@@ -6,7 +7,7 @@
 **Escopo:** aplicativo mobile (Expo/React Native) e backend (Express/Prisma)
 **Versão:** 1.0
 **Data:** 19/11/2026
-**Documentos relacionados:** [Requisitos de Segurança - v2](Requisitos%20de%20Segurança%20-%20v2.md), [Auditoria dos requisitos](AUDITORIA-REQUISITOS-SEGURANCA.md), [Plano de Conformidade LGPD](PLANO-CONFORMIDADE-LGPD.md)
+**Documentos relacionados:** [Requisitos de Segurança - v2](../requisitos%20e%20auditoria/Requisitos%20de%20Seguran%C3%A7a%20-%20v2.md), [Auditoria dos requisitos](../requisitos%20e%20auditoria/AUDITORIA-REQUISITOS-SEGURANCA.md), [Plano de Conformidade LGPD](../lgpd/PLANO-CONFORMIDADE-LGPD.md)
 
 ## 1. Objetivo
 
@@ -43,7 +44,7 @@ flowchart LR
     end
 
     DB[(PostgreSQL)]
-    MAIL[Gmail SMTP]
+    MAIL[Resend]
     PUSH[Expo Push]
 
     UI --> API
@@ -223,7 +224,7 @@ habilitados.
 | Reenvio | cooldown de 60 segundos |
 | Tentativas | 5; ao esgotar, o desafio é consumido |
 | Persistência | `otp_challenge` com hashes do desafio e do código |
-| Destino | e-mail do usuário, via Gmail SMTP |
+| Destino | e-mail do usuário, via API do Resend |
 | Uso | login em dispositivo novo e ações críticas |
 
 **Ações críticas que exigem OTP** (`consumeMfaVerification`):
@@ -368,7 +369,7 @@ propriedade ou vínculo.
 | Cooldown de OTP | 60 segundos |
 | Tentativas de OTP | 5 |
 | Revogação em massa | Refresh tokens revogados em caso de reuso ou logout |
-| Logs de segurança | Estruturados e mascarados no branch `feature/rnf-sec-05-13-15-16` (ainda não no commit do submódulo) |
+| Logs de segurança | Logger estruturado e mascarado no backend; coleta de `stdout` confirmada pela Render em 05/12/2026. Não foi observada falha de login em produção para validar um evento real. |
 | Auditoria administrativa | `audit_logs` para papel, ativação, órgãos e regras |
 
 ## 8. Ameaças e mitigações
@@ -379,7 +380,7 @@ propriedade ou vínculo.
 | Enumeração de usuários | Login/cadastro | Mensagens genéricas | Cadastro ainda revela e-mail existente (`409`) |
 | Roubo de token | dispositivo comprometido | SecureStore + expiração curta + rotação | Sem *binding* do JWT ao dispositivo |
 | Reuso de refresh token | vazamento de token | Detecção e revogação da família | — |
-| Reuso de OTP | interceptação de e-mail | Hash, expiração, uso único, 5 tentativas | E-mail é canal externo (Gmail) |
+| Reuso de OTP | interceptação de e-mail | Hash, expiração, uso único, 5 tentativas | E-mail é canal externo (Resend) |
 | Escalada de privilégio | alteração de papel | Somente Admin; auditoria | Promoção a Admin não exige OTP |
 | Acesso a recurso de outro usuário (IDOR/BOLA) | IDs previsíveis/Manipulados | Ownership no cidadão e escopo de órgão no gestor | `/demands` e `/demands/:id` não filtram Gestor por órgão; `PATCH /demands/:id/status` não valida órgão |
 | Sessão após logout em múltiplas instâncias | blocklist local | Blocklist em memória | Migrar para Redis |

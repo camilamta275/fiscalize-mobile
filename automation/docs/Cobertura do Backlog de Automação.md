@@ -4,7 +4,7 @@
 > **Produto / SUT:** Fiscalize Mobile
 > **Equipe / Squad:** 3
 > **Data da verificação:** 28/10/2026
-> **Referência:** [Plano de Testes e Backlog de Automação](../Plano%20de%20Testes%20e%20Backlog%20de%20Automação.md) (seções 5 e 6)
+> **Referência:** [Plano de Testes e Backlog de Automação](Plano%20de%20Testes%20e%20Backlog%20de%20Automa%C3%A7%C3%A3o.md) (seções 5 e 6)
 
 Este documento responde ao item **"Verificar a cobertura do backlog de automação"** do desafio de evolução da pipeline. Ele confere se cada caso que o planejamento mandou automatizar tem um teste implementado, em que nível esse teste atua e em qual etapa da pipeline ele é executado.
 
@@ -75,7 +75,7 @@ Para medir a cobertura, este documento considera **a união das duas listas: 12 
 
 ## 4. Testes implementados fora do backlog
 
-Estes testes existem e rodam na pipeline, mas não correspondem a nenhum item do backlog. Eles vieram dos requisitos de segurança e LGPD (ver `AUDITORIA-REQUISITOS-SEGURANCA.md`). Recomenda-se incluí-los no plano para que a rastreabilidade fique completa.
+Estes testes existem e rodam na pipeline, mas não correspondem a nenhum item do backlog. Eles vieram dos requisitos de segurança e LGPD (ver [auditoria RNF-SEC](../../docs/Seguran%C3%A7a%20da%20Informa%C3%A7%C3%A3o/requisitos%20e%20auditoria/AUDITORIA-REQUISITOS-SEGURANCA.md)). Recomenda-se incluí-los no plano para que a rastreabilidade fique completa.
 
 | Teste | Requisito / caso relacionado |
 | :--- | :--- |

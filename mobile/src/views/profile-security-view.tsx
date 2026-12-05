@@ -6,6 +6,7 @@ import {
   Modal,
   Platform,
   Pressable,
+  Share,
   ScrollView,
   StyleSheet,
   Switch,
@@ -27,7 +28,8 @@ import { useTheme } from '@/hooks/use-theme';
 import * as authService from '@/services/auth-service';
 
 // Created by AI.
-type ModalKind = 'anonymize' | 'delete' | 'change-password' | null;
+// Updated by AI.
+type ModalKind = 'anonymize' | 'delete' | 'change-password' | 'export' | null;
 
 // Created by AI.
 // Updated by AI.
@@ -141,7 +143,48 @@ export function ProfileSecurityView() {
     }
   };
 
+  // Created by AI.
+  const sharePersonalData = async () => {
+    setBusy(true);
+    setFeedback(null);
+    try {
+      if (!mfaToken) {
+        const challenge = await authService.requestCriticalOtp('export');
+        setMfaToken(challenge.challengeToken);
+        setMfaDestination(challenge.destination);
+        return;
+      }
+
+      const verified = await authService.verifyCriticalOtp(mfaToken, mfaCode);
+      setMfaToken(null);
+      setMfaCode('');
+      setMfaDestination('');
+
+      const personalData = await authService.exportMe(verified.verificationToken);
+      const result = await Share.share({
+        title: 'Exportação de dados pessoais',
+        message: JSON.stringify(personalData, null, 2),
+      });
+
+      setModal(null);
+      if (result.action === Share.dismissedAction) {
+        Alert.alert('Compartilhamento cancelado', 'Os dados não foram compartilhados.');
+      } else {
+        Alert.alert(
+          'Exportação pronta',
+          'O JSON foi disponibilizado ao aplicativo escolhido. Verifique o destino e proteja seus dados.'
+        );
+      }
+    } catch (error) {
+      setFeedback(error instanceof Error ? error.message : 'Tente novamente.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Updated by AI.
   const closeModal = () => {
+    if (busy) return;
     setModal(null);
     setFeedback(null);
     setPassword('');
@@ -154,9 +197,12 @@ export function ProfileSecurityView() {
   };
 
   const isPasswordModal = modal === 'change-password';
+  const isExportModal = modal === 'export';
   const confirmDisabled = isPasswordModal
     ? busy || !currentPassword || !newPassword || !newPasswordConfirmation || (!!mfaToken && mfaCode.length !== 6)
-    : busy || !password || (!!mfaToken && mfaCode.length !== 6);
+    : isExportModal
+      ? busy || (!!mfaToken && mfaCode.length !== 6)
+      : busy || !password || (!!mfaToken && mfaCode.length !== 6);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
@@ -187,6 +233,27 @@ export function ProfileSecurityView() {
             </View>
             <Icon color={theme.mutedForeground} name={Icons.chevronRight} size={18} />
           </Pressable>
+        </Card>
+
+        <Card style={styles.card}>
+          <ThemedText type="subtitle">Dados pessoais</ThemedText>
+          <ThemedText themeColor="mutedForeground" type="small">
+            Exporte seus dados em JSON. A confirmação por código protege o acesso; o compartilhamento só
+            ocorre após sua escolha.
+          </ThemedText>
+          <Button
+            disabled={busy}
+            icon={Icons.document}
+            onPress={() => {
+              setFeedback(null);
+              setMfaToken(null);
+              setMfaCode('');
+              setMfaDestination('');
+              setModal('export');
+            }}
+            title="Exportar meus dados"
+            variant="secondary"
+          />
         </Card>
 
         <Card style={styles.card}>
@@ -247,7 +314,9 @@ export function ProfileSecurityView() {
               <ThemedText style={styles.modalTitle} type="subtitle">
                 {isPasswordModal
                   ? 'Alterar senha'
-                  : modal === 'delete'
+                  : isExportModal
+                    ? 'Exportar meus dados'
+                    : modal === 'delete'
                     ? 'Excluir conta'
                     : 'Confirmar anonimização'}
               </ThemedText>
@@ -293,6 +362,12 @@ export function ProfileSecurityView() {
                     minúscula, número e caractere especial.
                   </ThemedText>
                 </>
+              ) : isExportModal ? (
+                <ThemedText themeColor="mutedForeground" type="small">
+                  Para proteger seus dados, enviaremos um código ao seu e-mail. Após confirmar o
+                  código, você poderá compartilhar o JSON com um aplicativo disponível no dispositivo.
+                  O app não salva uma cópia local.
+                </ThemedText>
               ) : (
                 <>
                   <ThemedText themeColor="mutedForeground" type="small">
@@ -336,16 +411,36 @@ export function ProfileSecurityView() {
               <Button onPress={closeModal} title="Cancelar" variant="secondary" />
               <Button
                 disabled={confirmDisabled}
-                icon={isPasswordModal ? Icons.check : modal === 'delete' ? Icons.trash : Icons.shield}
+                icon={
+                  isPasswordModal
+                    ? Icons.check
+                    : isExportModal
+                      ? Icons.document
+                      : modal === 'delete'
+                        ? Icons.trash
+                        : Icons.shield
+                }
                 loading={busy}
                 onPress={() =>
                   void (isPasswordModal
                     ? confirmPasswordChange()
-                    : modal === 'delete'
-                      ? deleteAccount()
-                      : confirmAnonymization())
+                    : isExportModal
+                      ? sharePersonalData()
+                      : modal === 'delete'
+                        ? deleteAccount()
+                        : confirmAnonymization())
                 }
-                title={isPasswordModal ? 'Confirmar' : modal === 'delete' ? 'Excluir conta' : 'Confirmar'}
+                title={
+                  isPasswordModal
+                    ? 'Confirmar'
+                    : isExportModal
+                      ? mfaToken
+                        ? 'Exportar e compartilhar'
+                        : 'Enviar código'
+                      : modal === 'delete'
+                        ? 'Excluir conta'
+                        : 'Confirmar'
+                }
                 variant={modal === 'delete' ? 'danger' : 'primary'}
               />
             </View>

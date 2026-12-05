@@ -1,5 +1,7 @@
 # Plano de implementação — ETL com os dados reais do Fiscalize
 
+> **Status em 05/12/2026:** a maior parte do fluxo está implementada no código, mas a execução ponta a ponta e a configuração de produção ainda não foram comprovadas. Consulte a seção 17 para o status atual e as pendências. As seções anteriores registram o plano original; quando houver divergência, prevalece a seção 17.
+
 > Objetivo: fazer os chamados registrados no app/backend chegarem ao ETL, com endereço estruturado e coordenadas, para que o cruzamento com clima (Open-Meteo) e população (IBGE) use dados reais em vez do JSON fictício.
 
 ## Contexto para a próxima sessão (handoff)
@@ -11,17 +13,17 @@ Decisões já fechadas — não reabrir sem pedido explícito:
 3. `bairro` é obrigatório na abertura do chamado e deve ser normalizado para casar com o IBGE.
 4. `complemento` é opcional no chamado.
 5. O cadastro do cidadão **não** ganha coordenadas.
-6. O dashboard **não** será alterado.
+6. Decisão inicial: o dashboard não seria alterado. Essa decisão foi substituída pela seção 16, que registra a inclusão de indicadores climáticos e novas tabelas no dashboard.
 7. O sync é uma task do Prefect executada antes do ETL (se não houver Prefect em produção, usar cron).
 8. O ETL usa `BACKEND_DATABASE_URL` no `etl/.env`, preenchido com o mesmo valor do `DATABASE_URL` do backend. O `DATABASE_URL` do ETL continua apontando para o Neon de destino.
 
-Ordem de implementação: **Backend/Prisma → Mobile → Sync → ETL → validação**.
+Ordem original de implementação: **Backend/Prisma → Mobile → Sync → ETL → validação**. O status das etapas está atualizado na seção 17.
 
 ---
 
-## 1. Situação atual (diagnóstico)
+## 1. Situação inicial (diagnóstico que motivou o plano)
 
-| Ponto | Hoje | Consequência |
+| Ponto | Na elaboração do plano | Consequência naquele momento |
 |---|---|---|
 | Entrada de chamados no ETL | `etl/data/chamados.json`, com registros fictícios (`etl/run_etl.py:29-31` e `etl/flow_etl.py:13-24`) | O ETL nunca vê os chamados reais |
 | Banco do backend | PostgreSQL via Prisma (`backend/prisma/schema.prisma`) | É a fonte da verdade dos chamados |
@@ -34,7 +36,7 @@ Ordem de implementação: **Backend/Prisma → Mobile → Sync → ETL → valid
 | Clima no ETL | Janela fixa `2026-02-01` a `2026-02-28` e ponto fixo de Recife (`etl/src/seed_mongo.py:32-37`) | Não cobre as datas reais dos chamados |
 | População no ETL | Filtra Recife e usa `NM_BAIRRO` | Depende de o bairro do chamado bater com o nome do IBGE |
 
-**Resumo:** o ETL está pronto para consumir um contrato simples de chamados, mas esse contrato hoje é alimentado por um JSON fictício. O trabalho é criar o caminho real: **backend → Mongo (`chamados_raw`) → ETL**.
+**Resumo do diagnóstico inicial:** o ETL era alimentado por um JSON fictício. O trabalho planejado foi criar o caminho real: **backend → Mongo (`chamados_raw`) → ETL**. A situação atual está na seção 17.
 
 ---
 
@@ -718,9 +720,9 @@ Chamado DEM-20260203-AB12
 
 ---
 
-## 9. Passo 7 — Qualidade de dados (sem mudanças no dashboard)
+## 9. Passo 7 — Qualidade de dados
 
-**O dashboard não terá mudanças.** Ele continua lendo `chamados_populacao` no Neon exatamente como hoje. Nada de `sync_runs`, avisos ou novos campos no dashboard.
+**Decisão inicial, posteriormente substituída:** o dashboard não seria alterado. A seção 16 registra a atualização posterior, incluindo indicadores climáticos e a tabela diária `chamados_clima_diario`. As verificações de qualidade deste passo tratam dos dados do ETL.
 
 As validações abaixo acontecem apenas no ETL, via logs:
 
@@ -737,6 +739,8 @@ As validações abaixo acontecem apenas no ETL, via logs:
 ---
 
 ## 10. Passo 8 — Testes e critérios de aceite
+
+> As caixas desta seção representam critérios que precisam de evidência de execução. A existência de código não comprova, por si só, a aprovação do teste; veja a seção 17 para distinguir implementação de validação operacional.
 
 ### Backend
 
@@ -787,31 +791,32 @@ Um chamado criado no app, em um bairro de Recife, com coordenadas, deve aparecer
 
 ## 11. Passo 9 — Ordem de execução (checklist)
 
+> As fases A–C refletem a implementação de código verificada na seção 17. A fase D continua pendente até haver evidência das execuções; as caixas da seção 10 não foram marcadas nesta revisão.
+
 ### Fase A — Backend e banco
 
-- [ ] Criar `utils/address.ts`.
-- [ ] Alterar schema Prisma + migração + backfill.
-- [ ] Atualizar `authController`/`authService` apenas para reutilizar `composeAddress` (número continua obrigatório; sem coordenadas).
-- [ ] Atualizar `demandController`/`demandService` (endereço estruturado, bairro obrigatório, coordenadas automáticas).
-- [ ] Atualizar Swagger e testes.
+- [x] Criar `utils/address.ts`.
+- [x] Alterar schema Prisma + migração + backfill.
+- [ ] Alinhar `authController`/`authService` e validação de `updateMe` com `composeAddress` (número continua obrigatório; sem coordenadas). A composição de endereço existe, mas a validação atual aceita `numero: null`; ver seção 17.
+- [x] Atualizar `demandController`/`demandService` (endereço estruturado, bairro obrigatório, coordenadas automáticas).
+- [x] Atualizar Swagger e testes de schema/API.
 
 ### Fase B — Mobile
 
-- [ ] Criar `address-service.ts`, `address-fields.tsx`, `use-address-form.ts`.
-- [ ] (Opcional) Atualizar cadastro para usar `AddressFields` (número continua obrigatório; sem coordenadas).
-- [ ] (Opcional) Atualizar edição de perfil para usar `AddressFields` (número continua obrigatório; sem coordenadas).
-- [ ] Atualizar formulário de chamado (endereço estruturado + coordenadas automáticas + campos cinza somente leitura).
-- [ ] Atualizar models e services.
-- [ ] Ajustar permissão no `app.json`.
+- [x] Criar `address-service.ts`, `address-fields.tsx`, `use-address-form.ts`.
+- [ ] (Opcional; não adotado) Atualizar cadastro e edição de perfil para reutilizar `AddressFields`.
+- [x] Atualizar formulário de chamado (endereço estruturado + coordenadas automáticas + campos cinza somente leitura).
+- [x] Atualizar models e services.
+- [x] Ajustar permissão de localização em `mobile/app.config.ts` (o projeto usa configuração dinâmica, não `app.json`).
 
 ### Fase C — Sync e ETL
 
-- [ ] Criar `etl/src/sync_chamados.py`.
-- [ ] Adicionar `BACKEND_DATABASE_URL` em `config.py` e `.env.example`, preenchido com o valor do `DATABASE_URL` do backend.
-- [ ] Adicionar `upsert_mongo` em `load.py`.
-- [ ] Criar `etl/src/normalize.py`.
-- [ ] Atualizar `run_etl.py`, `flow_etl.py`, `seed_mongo.py`, `transform.py`.
-- [ ] Atualizar `README-ETL.md` e `ORQUESTRCAO_PREFECT.md`.
+- [x] Criar `etl/src/sync_chamados.py`.
+- [x] Adicionar `BACKEND_DATABASE_URL` em `config.py` e `.env.example`.
+- [x] Adicionar `upsert_mongo` em `load.py`.
+- [x] Criar `etl/src/normalize.py`.
+- [x] Atualizar `run_etl.py`, `flow_etl.py`, `seed_mongo.py`, `transform.py` e as transformações Spark.
+- [x] Atualizar `README-ETL.md` e `ORQUESTRCAO_PREFECT.md`.
 
 ### Fase D — Validação
 
@@ -819,7 +824,7 @@ Um chamado criado no app, em um bairro de Recife, com coordenadas, deve aparecer
 - [ ] Rodar ETL completo.
 - [ ] Conferir SQLite e Neon.
 - [ ] Abrir o dashboard.
-- [ ] Registrar uso de IA em `USO_IA/<pessoa>.md` (novo `## Registro da atividade`), conforme `AGENTS.md`.
+- [x] Registrar esta atividade em `USO_IA/Raphael-Miranda.md` (novo `## Registro da atividade 0167`), conforme `AGENTS.md`.
 
 > O backend é um submódulo Git. As mudanças nele precisam ser commitadas separadamente, com aprovação humana, conforme `AGENTS.md`.
 
@@ -836,7 +841,7 @@ Um chamado criado no app, em um bairro de Recife, com coordenadas, deve aparecer
 | `if_exists="replace"` no Neon | Erro `must be owner of table` | Garantir owner/permissões antes da execução; já documentado no README |
 | Dados antigos com `0,0` | Análise espacial errada | `coordenada_valida = false`; não usar no clima |
 | Sync com usuário de escrita | Risco ao banco operacional | Role read-only + `GRANT SELECT` |
-| Dados pessoais no Mongo | LGPD | Copiar só campos analíticos; sem descrição/rua/número/foto |
+| Dados pessoais no Mongo | LGPD; exposição além do necessário | Copiar só campos analíticos; sem descrição/endereço/número/foto. **Pendente:** a query atual ainda seleciona campos de endereço; ver seção 17. |
 | JSON antigo ainda usado | ETL continua fictício | Remover `busca_chamados()` do JSON e documentar fixture |
 
 ### Decisões confirmadas
@@ -920,17 +925,20 @@ etl/data/chamados.json                               # apenas fixture de teste
 - Sincronização em tempo real (webhook/CDC). O sync é em lote.
 - Exclusão/anonimização automática de dados antigos no Mongo.
 
+> A alteração do dashboard foi inicialmente considerada fora do escopo, mas depois incorporada; não é mais uma pendência de escopo. Ver seção 16.
+
 ---
 
-## 15. Resumo em uma frase
+## 15. Resumo do objetivo em uma frase
 
-O app passa a capturar endereço estruturado + coordenadas automáticas **somente no chamado**; o backend salva isso no chamado (o cadastro do cidadão fica como está); um job de sync copia somente os campos analíticos para `chamados_raw` no Mongo; o ETL lê essa coleção e cruza cada chamado com o clima **pela data local de Recife** e com a população do IBGE **pelo bairro normalizado**.
+O objetivo é o app capturar endereço estruturado e coordenadas automáticas **somente no chamado**; o backend salvar esses dados; e o sync copiar para `chamados_raw` apenas os campos necessários à análise, cruzando-os com o clima **pela data local de Recife** e com a população do IBGE **pelo bairro normalizado**. A implementação atual do sync ainda diverge da minimização prevista; ver seção 17.
 
 ---
 
 ## 16. Atualização — camadas silver/gold, soft delete e clima no dashboard
 
 <!-- Created by AI. -->
+<!-- Updated by AI. -->
 
 Esta seção substitui, para os itens abaixo, as decisões anteriores do plano.
 
@@ -940,4 +948,30 @@ Esta seção substitui, para os itens abaixo, as decisões anteriores do plano.
 - **Gold:** `chamados_clima`, `chamados_populacao` e a nova `chamados_clima_diario` são geradas exclusivamente a partir da silver.
 - **Dashboard:** a decisão de não alterar o dashboard foi substituída. O Streamlit agora exibe indicadores climáticos, dois gráficos de eixo duplo (chamados × precipitação e chamados × temperatura) e a tabela diária `chamados_clima_diario` no Neon.
 - **Carga no Neon:** substituído `if_exists="replace"` por `DELETE` + `INSERT` na mesma transação, sem exigir propriedade da tabela.
-- **Sync:** a query de chamados passou a filtrar `c.excluidoem IS NULL` e a trazer `cep`, `rua`, `numero`, `complemento` e `atualizadoem`.
+- **Sync:** esta atualização previa filtrar `c.excluidoem IS NULL`. A verificação atual encontrou divergência na query e nos campos de endereço selecionados; a implementação ainda não deve ser considerada conforme. Ver seção 17.
+
+---
+
+## 17. Status da implementação e pendências — verificação em 05/12/2026
+
+<!-- Created by AI. -->
+
+Esta revisão confirma que os principais componentes existem no código, mas não comprova que a migração tenha sido aplicada em produção, que o sync tenha sido executado contra os bancos reais ou que o pipeline completo tenha produzido resultados validados. “Implementado” abaixo significa implementação encontrada no repositório, não aprovação operacional.
+
+### Implementado em código
+
+- **Backend:** existem os campos estruturados do chamado, a migração `20261107000000_add_chamado_address_fields`, o utilitário de endereço e a validação de bairro/coordenadas nos endpoints.
+- **Mobile:** existem `address-service.ts`, `address-fields.tsx` e `use-address-form.ts`; o formulário de chamado usa o endereço estruturado, geocodificação/GPS e coordenadas somente para leitura. A permissão de localização está em `mobile/app.config.ts`.
+- **Sync:** `etl/src/sync_chamados.py` lê o PostgreSQL do backend e faz upsert em `chamados_raw`; o `flow_etl.py` executa o sync antes das etapas seguintes.
+- **ETL:** a extração lê `chamados_raw`; há normalização de bairros, intervalo dinâmico de clima, transformações Silver/Gold e cargas no SQLite e no Neon. O dashboard tem código para consumir as tabelas Gold.
+
+### Pendências e divergências antes do aceite
+
+1. **Filtro de soft delete:** a query de `etl/src/sync_chamados.py` não contém `WHERE c.excluidoem IS NULL`, embora a seção 16 tenha registrado que esse filtro existia. Corrigir a query antes da próxima carga para que chamados excluídos não alimentem a análise.
+2. **Minimização de dados:** a query seleciona `cep`, `rua`, `numero`, `complemento`, `cidade` e `estado`. Isso contradiz a decisão D6 e a seção 6.2, que limitam o sync a campos analíticos e excluem dados de endereço. Remover os campos que não forem estritamente necessários; qualquer exceção deve ter finalidade e tratamento documentados antes de enviar os dados ao Mongo/ETL.
+3. **Número no perfil:** a seção 4.2 determina que o número continue obrigatório no cadastro/edição do cidadão, mas o teste de `updateMeSchema` em `backend/src/validators/schemas.test.ts` aceita `numero: null`. Alinhar a validação e o teste à decisão de produto, ou atualizar formalmente essa decisão.
+4. **Testes do sync:** há testes do carregamento Mongo e das transformações Spark, mas não foi localizado teste dedicado de integração/unidade para `SyncChamados`. Cobrir ao menos o filtro de chamados excluídos, a idempotência e os campos efetivamente exportados.
+5. **Validação operacional:** permanecem sem evidência nesta revisão a aplicação da migração no banco de destino, o uso de credencial read-only em `BACKEND_DATABASE_URL`, a execução inicial do sync, a execução integral do ETL, a conferência das tabelas no SQLite/Neon e a verificação do dashboard.
+6. **Critérios de aceite:** os itens da seção 10 continuam desmarcados até que os cenários sejam executados e seus resultados registrados. A existência dos arquivos e funções não substitui essa evidência.
+
+**Conclusão:** o trabalho de implementação de código está substancialmente feito, mas o plano não está concluído. A prioridade é corrigir o filtro de soft delete e a exposição de campos de endereço, alinhar a regra de `numero` no perfil e então executar/registrar os testes ponta a ponta.

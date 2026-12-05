@@ -4,7 +4,8 @@ name: Backup do banco
 # RNF-SEC-05 e RNF-SEC-15: backup lógico do PostgreSQL cifrado com AES-256
 # (pg_dump | gpg --symmetric --cipher-algo AES256), teste de restore e
 # verificação. Scripts em ops/backup/; runbook em
-# docs/RNF-SEC/RUNBOOK-RESTAURACAO-BACKUP.md.
+# Updated by AI.
+# docs/Segurança da Informação/operacao/RUNBOOK-RESTAURACAO-BACKUP.md.
 #
 # Dois modos:
 #   - teste: roda em push/PR que mexa nos scripts, no workflow ou no submódulo

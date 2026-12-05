@@ -16,6 +16,41 @@ export type MfaChallenge = {
   destination: string;
 };
 
+// Created by AI.
+export type PersonalDataExport = {
+  exportedAt: string;
+  data: {
+    id: string;
+    nome: string;
+    email: string;
+    perfil: string;
+    status: string;
+    criadoem: string;
+    atualizadoem: string;
+    cidadao: {
+      cpf: string | null;
+      rua: string | null;
+      numero: string | null;
+      bairro: string | null;
+      cidade: string | null;
+      estado: string | null;
+      cep: string | null;
+      complemento: string | null;
+      chamado: {
+        id: string;
+        protocolo: string;
+        descricao: string;
+        endereco: string;
+        latitude: string;
+        longitude: string;
+        status: string;
+        criadoem: string;
+        atualizadoem: string;
+      }[];
+    } | null;
+  };
+};
+
 /**
  * The backend hardcodes `perfil: 'Cidadao'` for every account created here
  * (backend/src/services/authService.ts) — there's no field to request another
@@ -118,8 +153,8 @@ export function updateMe(data: {
 
 // Created by AI.
 // Updated by AI.
-export function exportMe(mfaToken: string): Promise<unknown> {
-  return request<unknown>('/auth/me/export', { method: 'POST', body: { mfaToken } });
+export function exportMe(mfaToken: string): Promise<PersonalDataExport> {
+  return request<PersonalDataExport>('/auth/me/export', { method: 'POST', body: { mfaToken } });
 }
 
 // Created by AI.
