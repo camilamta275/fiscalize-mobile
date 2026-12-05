@@ -30,7 +30,7 @@ import pytest
 import requests
 
 from automation.tests.api.config.settings import Endpoints as endpoints
-from automation.tests.api.conftest import database, login_with_mfa  # noqa: F401
+from automation.tests.api.conftest import database, login_with_mfa, register_account  # noqa: F811
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 FLUXO_DIR = REPO_ROOT / "automation" / "tests" / "e2e" / "fluxo"
@@ -136,9 +136,12 @@ def test_registrar_acompanhar_e_notificar(maestro, database):  # noqa: F811
 
 
 # Created by AI.
+# Updated by AI.
 def test_cidadao_nao_atualiza_status_via_api(database):  # noqa: F811
     """Negativo de apoio: o mesmo bloqueio visto na interface vale no backend (403)."""
-    token = login_with_mfa(database, CIDADAO["email"], CIDADAO["password"], "e2e-neg-cidadao")["token"]
+    email_cidadao = f"e2e-neg-{uuid.uuid4().hex[:10]}@fiscalize.gov.br"
+    register_account(email_cidadao, CIDADAO["password"], "Cidadão Negativo E2E")
+    token = login_with_mfa(database, email_cidadao, CIDADAO["password"], "e2e-neg-cidadao")["token"]
     resposta = requests.patch(
         f"{endpoints.DEMANDS}/00000000-0000-0000-0000-000000000000/status",
         json={"status_id": STATUS_API},
