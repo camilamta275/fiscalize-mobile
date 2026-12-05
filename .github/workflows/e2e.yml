@@ -44,7 +44,7 @@ concurrency:
 jobs:
   e2e:
     name: E2E (app + backend real)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 60
     services:
       postgres:
@@ -139,6 +139,14 @@ jobs:
           MAESTRO_TC06_PASSWORD: ${{ secrets.MAESTRO_TC06_PASSWORD }}
         run: python automation/scripts/run_maestro_e2e.py --validate-only
 
+      # Configuração explícita de KVM para o emulador Android.
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
       # E2E_OBRIGATORIO=1: sem emulador/Maestro o fluxo falha, evitando
       # um resultado verde sem execução real.
       - name: Executar a suíte E2E no emulador
@@ -153,8 +161,12 @@ jobs:
           api-level: 34
           arch: x86_64
           target: google_apis
-          profile: pixel_6
+          profile: pixel_2
+          cores: 2
+          emulator-boot-timeout: 900
           disable-animations: true
+          disable-linux-hw-accel: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: |
             bash ./.github/scripts/run-maestro-e2e.sh
             cd automation && E2E_OBRIGATORIO=1 python -m pytest tests/e2e -o addopts="" -v --junitxml="$GITHUB_WORKSPACE/${{ env.REPORTS_DIR }}/e2e-junit.xml"

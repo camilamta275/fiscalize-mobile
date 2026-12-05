@@ -24,6 +24,11 @@ Este repositório reúne o app mobile, o backend como submódulo Git, a automaç
 
 Link Drive: https://drive.google.com/file/d/1A9lASBE0MWKhmuP7hNh5weCA5xh-lVMN/view?usp=drive_link
 
+### APK Fiscalize Mobile
+
+Link para instalar APK:
+https://expo.dev/accounts/camilamta275/projects/mobile/builds/337cf9a4-201f-4a5c-ab2a-d2fd0864f447
+
 ## 📱 Objetivos da Versão Mobile
 
 - Adaptar os principais fluxos do Fiscalize para uma experiência mobile.

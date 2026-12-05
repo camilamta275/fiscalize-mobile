@@ -82,6 +82,8 @@ appId: br.com.fiscalize.mobile
 - extendedWaitUntil:
     notVisible: "Calculando…"
     timeout: 20000
+- scrollUntilVisible:
+    element: "Preenchida automaticamente"
 - extendedWaitUntil:
     visible: "Preenchida automaticamente"
     timeout: 30000
