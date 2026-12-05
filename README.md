@@ -16,13 +16,9 @@
 
 ## 🎯 Visão Geral
 
-O **Fiscalize Mobile** é a segunda etapa do projeto Fiscalize, um sistema integrado de gestão urbana desenvolvido para facilitar o registro, o acompanhamento e a resolução de problemas urbanos em Pernambuco.
+O **Fiscalize Mobile** é a aplicação móvel do Fiscalize, um sistema integrado de gestão urbana para registro, acompanhamento e análise de ocorrências em Pernambuco. O app já oferece fluxos de autenticação, registro e consulta de ocorrências, perfil, notificações e dashboard de dados; seu desenvolvimento continua em andamento.
 
-Nesta nova fase, a solução originalmente desenvolvida para a web será adaptada para dispositivos móveis. O objetivo é tornar o acesso aos serviços mais prático e ampliar a mobilidade dos cidadãos, agentes de campo, fiscais e demais usuários envolvidos no atendimento das ocorrências.
-
-A aplicação permitirá que cidadãos registrem demandas urbanas e acompanhem seu andamento. Também apoiará agentes de campo e fiscais na validação, complementação e atualização das informações das ocorrências durante o atendimento.
-
-> Este repositório contém a versão mobile do projeto. A versão web desenvolvida anteriormente pode ser consultada em: **[Fiscalize Web](https://github.com/camilamta275/projeto-web)**.
+Este repositório reúne o app mobile, o backend como submódulo Git, a automação de testes, a pipeline de dados e um servidor MCP de apoio. A versão web desenvolvida anteriormente pode ser consultada em **[Fiscalize Web](https://github.com/camilamta275/projeto-web)**.
 
 ### Screencast Fiscalize Mobile
 
@@ -42,17 +38,16 @@ https://expo.dev/accounts/camilamta275/projects/mobile/builds/337cf9a4-201f-4a5c
 - Reutilizar o back-end e as regras de negócio já desenvolvidos na versão web.
 - Melhorar a acessibilidade, a usabilidade e a agilidade no atendimento das demandas.
 
-## ✨ Funcionalidades Previstas
+## ✨ Funcionalidades disponíveis
 
-- Cadastro e autenticação de usuários.
-- Registro de ocorrências urbanas.
-- Inclusão de descrição, categoria, localização e evidências da ocorrência.
-- Consulta e acompanhamento do status das demandas.
-- Validação e complementação de informações pelos agentes de campo e fiscais.
-- Atualização do andamento das ocorrências.
-- Histórico de registros e atualizações.
-- Integração com o back-end existente do Fiscalize.
-- Utilização de recursos mobile, como câmera, localização e notificações, conforme a evolução do projeto.
+- Cadastro, login e verificação adicional por código para novos dispositivos.
+- Criação, consulta, edição e acompanhamento de ocorrências, incluindo localização e foto.
+- Perfil do usuário e configurações de segurança e notificações.
+- Notificações no app e suporte a notificações push.
+- Dashboard ETL mobile com indicadores de chamados, população e clima, abastecido pela pipeline de dados.
+- Cache local das listas e detalhes consultados: sem conexão, é possível visualizar os dados em cache; criar, editar e alterar ocorrências exige conexão.
+
+O envio de push remoto depende da configuração de credenciais e de um development build; o Expo Go no Android não oferece push remoto. Consulte o [guia do app mobile](./mobile/README.md) para detalhes de builds e notificações.
 
 ## 👥 Perfis de Usuário
 
@@ -71,39 +66,39 @@ https://expo.dev/accounts/camilamta275/projects/mobile/builds/337cf9a4-201f-4a5c
 - **Interface:** GlueStack UI (primitivos `Button` e `Card`) com NativeWind/Tailwind CSS para React Native, combinada com wrappers próprios reutilizáveis (`ThemedText`/`ThemedView`, `Button`, `Card`, `TextField` e cores em `src/constants/theme.ts`)
 - **Navegação:** Expo Router (roteamento por arquivos, com `Stack.Protected` guardando as rotas autenticadas)
 - **Gerenciamento de Estado:** Context API (`SessionProvider`, para a sessão do usuário) + estado local por tela, seguindo um padrão MVVM (`models/`, `services/`, `viewmodels/`, `views/`)
-- **Formulários e Validação:** validação própria nos `viewmodels`, espelhando as mesmas regras do front-end web (`frontend/src/lib/validations.ts`)
+- **Formulários e Validação:** regras de formulário implementadas nos `viewmodels`; o código do frontend web fica no repositório separado do [Fiscalize Web](https://github.com/camilamta275/projeto-web)
 - **Estilização responsiva:** NativeWind 4 + Tailwind CSS 3 e GlueStack UI para botões e cartões, mantendo os wrappers do app e os tokens visuais em `src/constants/theme.ts`
-- **Recursos nativos:** `expo-secure-store` (token de sessão), `expo-location` (GPS sob demanda) e `expo-camera` (foto da ocorrência)
+- **Recursos nativos e armazenamento:** `expo-secure-store` (sessão), AsyncStorage (cache), `expo-location` (GPS), `expo-camera` (foto) e `expo-notifications` (notificações)
 - **Testes:** não há suíte unitária configurada em `mobile/package.json`; os fluxos E2E mobile ficam em `automation/tests/e2e/` e usam Maestro
 
 ### Back-end
 
-O back-end e as regras de negócio da versão web serão mantidos e reaproveitados, com as adaptações necessárias para integração com o aplicativo mobile. Ele vive em um repositório próprio e está incluído aqui como submódulo Git em `backend/` — veja [Integração com o Back-end](#-integração-com-o-back-end).
+O backend vive em um repositório próprio e está incluído aqui como submódulo Git em `backend/` — veja [Integração com o Back-end](#-integração-com-o-back-end).
 
-- **API/Servidor:** Express 5 sobre Node.js 22 — [fiscalize-backend](https://github.com/rapheto/fiscalize-backend)
+- **API/Servidor:** Express 5 sobre Node.js 22.14.0 — [fiscalize-backend](https://github.com/rapheto/fiscalize-backend)
 - **Linguagem:** TypeScript
 - **Banco de Dados:** PostgreSQL 14+ com Prisma ORM 7
 - **Integração:** API REST consumida pela aplicação mobile, documentada via Swagger em `GET /docs`
+
+### Dados e ferramentas de apoio
+
+- **Pipeline ETL (`etl/`):** integra chamados do backend com dados de clima da Open-Meteo e população do IBGE; transforma e carrega as camadas Bronze, Silver e Gold usando MongoDB, Spark, SQLite e Neon PostgreSQL. O dashboard mobile consome dados Gold pelo backend. Veja o [guia do ETL](./etl/README-ETL.md).
+- **Servidor MCP (`mcp/`):** ferramenta auxiliar baseada em FastMCP para consultas ao Neon com um provedor compatível com a API OpenAI. Veja o [README do MCP](./mcp/README.md).
 
 ## 🏗️ Arquitetura do Projeto
 
 ```text
 fiscalize-mobile/
+├── .github/                # Workflows e automações de CI
+├── automation/             # Testes de API e E2E (Pytest + Maestro)
 ├── backend/                # Submódulo Git → fiscalize-backend (API REST)
-├── automation/             # Testes de API e fluxos E2E mobile (Pytest + Maestro)
+├── docs/                   # Documentação do projeto
+├── etl/                    # Pipeline de dados e dashboard Streamlit
+├── mcp/                    # Servidor MCP auxiliar
 └── mobile/                 # App Expo (React Native)
-    ├── app.json
-    ├── .env.example         # EXPO_PUBLIC_API_BASE_URL — veja "Como Executar"
-    └── src/
-        ├── app/             # Rotas (Expo Router, roteamento por arquivos)
-        ├── components/      # Componentes de UI reutilizáveis
-        ├── constants/       # Cores, espaçamento, tema
-        ├── contexts/        # Contextos globais (sessão/autenticação)
-        ├── hooks/           # Hooks personalizados
-        ├── models/          # Tipos que espelham as respostas do backend
-        ├── services/        # Chamadas HTTP à API
-        ├── viewmodels/      # Estado e regras de cada tela (padrão MVVM)
-        └── views/           # Componentes visuais de cada tela
+    ├── app.config.ts       # Configuração Expo
+    ├── .env.example        # EXPO_PUBLIC_API_BASE_URL
+    └── src/                # Rotas, componentes, serviços e telas do app
 ```
 
 ## 🚀 Como Executar o Projeto
@@ -112,7 +107,7 @@ fiscalize-mobile/
 
 ### Pré-requisitos
 
-- **Node.js 22+** (mesma versão usada no `backend/`)
+- **Node.js 20+** para o app mobile; use **Node.js 22.14.0** ao executar o backend localmente
 - **App Expo Go** instalado no celular — [Android](https://play.google.com/store/apps/details?id=host.exp.exponent) ou [iOS](https://apps.apple.com/app/expo-go/id982107779)
   - No **iOS físico**, o Expo Go exige estar logado com a mesma conta Expo do computador (`npx expo login`) — é gratuito, só criar conta em [expo.dev](https://expo.dev). No Android não precisa.
 - **PostgreSQL** — só se for rodar o backend localmente (veja o [README do backend](./backend/README.md))
@@ -207,20 +202,14 @@ O app mobile aponta para o backend publicado em `https://fiscalize-backend.onren
 
 ## 🧪 Testes
 
-A estratégia de testes deverá considerar tanto o reaproveitamento das validações existentes quanto os comportamentos específicos de dispositivos móveis.
-
-- Testes unitários das regras de negócio e funções compartilhadas.
-- Testes de integração com a API.
-- Testes dos principais fluxos da aplicação.
-- Testes de navegação e interface mobile.
-- Testes de permissões, câmera, localização e notificações, quando implementados.
-- Testes em diferentes tamanhos de tela, dispositivos e sistemas operacionais.
-
-> Em `mobile/`, não há atualmente script `test` ou suíte unitária configurada no `package.json`; a validação disponível é `npm run lint`, que executa o ESLint. Os testes E2E mobile são mantidos separadamente em [`automation/tests/e2e/`](./automation/tests/e2e/) e são executados com Maestro/Pytest. Consulte o [guia de automação](./automation/README.md#7-executando-os-testes-e2e-mobile) para preparação do emulador e execução.
+- **Backend:** testes automatizados com Jest (`cd backend && npm test`).
+- **API:** testes de integração em `automation/tests/api/`, executados com Pytest.
+- **Mobile E2E:** fluxos Maestro e testes de integração em `automation/tests/e2e/`; consulte o [guia de automação](./automation/README.md) para preparar o ambiente e executar.
+- **App mobile:** não há script `test` nem suíte unitária configurada em `mobile/package.json`; `cd mobile && npm run lint` executa o ESLint.
 
 ## 🗺️ Status do Projeto
 
-🚧 **Em desenvolvimento** — segunda etapa do projeto Fiscalize, dedicada à criação da versão mobile.
+🚧 **Em desenvolvimento contínuo** — o app já inclui autenticação, registro e acompanhamento de ocorrências, perfil, notificações e dashboard ETL. Consulte os guias de cada módulo para instruções e limitações específicas.
 
 ## 📌 Versão Web
 
@@ -229,7 +218,8 @@ A primeira etapa do Fiscalize foi desenvolvida como uma aplicação web. O repos
 ➡️ **[Acessar o repositório do Fiscalize Web](https://github.com/camilamta275/projeto-web)**
 
 ## Uso de IA
-Declaramos que utilizamos as ferramentas de Inteligência Artificial: Claude, Codex, Gemini, ChatGPT e GitHub Copilot nesta atividade, com a finalidade de gerar auxilio em desenvolvimento de código, criação de documentação, arquitetura de código e outros, sobre o qual realizamos análise crítica (curadoria) das informações apresentadas. Não tratamos dados pessoais no uso destas ferramentas. Revisamos criticamente o conteúdo gerado, identificando seus acertos e eventuais imprecisões, e assumimos a responsabilidade integral pela versão final apresentada.
+
+As atividades que utilizam ferramentas de IA são registradas individualmente nos arquivos de [USO_IA](./USO_IA), com a ferramenta utilizada, a contribuição realizada e a confirmação de revisão humana.
 
 ## 📄 Licença
 

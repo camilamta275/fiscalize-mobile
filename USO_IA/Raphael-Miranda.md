@@ -1801,3 +1801,291 @@ Após o término da atividade, preencher todos os campos abaixo:
 - **Etapa da atividade:** Diagnóstico, implementação e validação.
 - **Tipo de contribuição da IA:** Checagem antecipada de `appOwnership`, mensagens informativas e botões de teste desativados; verificação de tipos e lint.
 - **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0148
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `docs/RNF-SEC/AUDITORIA-REQUISITOS-SEGURANCA.md`, `docs/RNF-SEC/JUSTIFICATIVA-RNF-SEC-12-ATENDE.md`, `docs/RNF-SEC/FORNECEDORES-E-TERCEIROS.md`, `docs/RNF-SEC/Planos de implentação/IMPLEMENTACAO-RNF-SEC-12.md`, `backend/README.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Evidências de rate limiting e proteção Render registradas; coluna Conclusão removida da auditoria.
+- **Tratamento de dados pessoais:** Não houve tratamento de dados pessoais.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Atualizar a evidência e a classificação da RNF-SEC-12, alinhar documentos relacionados e remover a coluna Conclusão da auditoria.
+- **Etapa da atividade:** Atualização de documentação e registro de evidências.
+- **Tipo de contribuição da IA:** Análise das evidências de CI, produção e provedor; edição de documentos e remoção da coluna da tabela de auditoria.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0149
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `docs/RNF-SEC/AUDITORIA-REQUISITOS-SEGURANCA.md`, `docs/RNF-SEC/Planos de implentação/IMPLEMENTACAO-RNF-SEC-05-13-14-15-16.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** RNF-SEC-13 reavaliada como atendida no escopo atual; removidas referências desatualizadas ao PR aberto e ao ponteiro antigo.
+- **Tratamento de dados pessoais:** Não houve tratamento de dados pessoais.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Reavaliar a evidência e a classificação da RNF-SEC-13 após o merge do PR #4.
+- **Etapa da atividade:** Reavaliação de status e atualização de documentação.
+- **Tipo de contribuição da IA:** Conferência do estado do PR e do submódulo, análise da cobertura de validação e atualização da auditoria e do plano.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0150
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `/Users/rrsm/Downloads/RENDER_DEBUG.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Consulta dos logs Render documentada com a API key já configurada no passo 1, intervalo UTC, filtro e paginação.
+- **Tratamento de dados pessoais:** Não houve tratamento de dados pessoais.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Documentar a consulta de logs do serviço pela API Render usando o helper autenticado definido no passo 1.
+- **Etapa da atividade:** Atualização e validação da documentação.
+- **Tipo de contribuição da IA:** Atualização da seção de consulta de logs, com parâmetros de período, tipo, filtro textual e paginação.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0151
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `docs/RNF-SEC/AUDITORIA-REQUISITOS-SEGURANCA.md`, `docs/RNF-SEC/Planos de implentação/IMPLEMENTACAO-RNF-SEC-05-13-14-15-16.md`, `docs/RNF-SEC/FORNECEDORES-E-TERCEIROS.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** RNF-SEC-16 marcada como atendida, com evidência da coleta Render e ressalva de que não houve falha de login em produção para validar evento real.
+- **Tratamento de dados pessoais:** Não houve tratamento de dados pessoais.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Atualizar a classificação e as evidências da RNF-SEC-16 após confirmar a consulta de logs pela API da Render.
+- **Etapa da atividade:** Atualização da auditoria e documentação de evidências operacionais.
+- **Tipo de contribuição da IA:** Atualização do status, registro dos limites da evidência de produção e alinhamento dos documentos relacionados.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0152
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `docs/RNF-SEC/RUNBOOK-RESTAURACAO-BACKUP.md`, `docs/RNF-SEC/Planos de implentação/IMPLEMENTACAO-RNF-SEC-05-13-14-15-16.md`, `docs/RNF-SEC/FORNECEDORES-E-TERCEIROS.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Documentação de backup alinhada ao banco principal Neon e ao uso de uma nova passphrase, sem credenciais no repositório ou chat.
+- **Tratamento de dados pessoais:** Não houve tratamento de dados pessoais.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Preparar a ativação do workflow de backup de produção com as credenciais configuradas pelo responsável.
+- **Etapa da atividade:** Atualização do runbook e das evidências de configuração.
+- **Tipo de contribuição da IA:** Revisão e atualização documental dos pré-requisitos Neon, secrets, passphrase nova e ativação manual do workflow.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0153
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `docs/RNF-SEC/AUDITORIA-REQUISITOS-SEGURANCA.md`, `docs/RNF-SEC/RUNBOOK-RESTAURACAO-BACKUP.md`, `docs/RNF-SEC/Planos de implentação/IMPLEMENTACAO-RNF-SEC-05-13-14-15-16.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Versão PostgreSQL 18.7 registrada e variável de Actions `BACKUP_PG_VERSION=18` indicada para habilitar o backup de produção.
+- **Tratamento de dados pessoais:** Não houve tratamento de dados pessoais.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Registrar a versão do PostgreSQL de produção informada pelo responsável e ajustar as instruções de ativação do backup.
+- **Etapa da atividade:** Atualização de documentação e configuração operacional pendente.
+- **Tipo de contribuição da IA:** Atualização da auditoria, do runbook e do plano com a versão major requerida pelo workflow.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0154
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `docs/RNF-SEC/AUDITORIA-REQUISITOS-SEGURANCA.md`, `docs/RNF-SEC/Planos de implentação/IMPLEMENTACAO-RNF-SEC-05-13-14-15-16.md`, `docs/RNF-SEC/RUNBOOK-RESTAURACAO-BACKUP.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Run #45 registrou backup de produção e restore bem-sucedidos; RNF-SEC-05 e 15 atualizadas com evidências e lacunas restantes.
+- **Tratamento de dados pessoais:** Não houve tratamento de dados pessoais.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Atualizar as evidências e classificações das RNFs-SEC-05 e 15 após a execução bem-sucedida do workflow de backup.
+- **Etapa da atividade:** Atualização de auditoria, plano de implementação e runbook.
+- **Tipo de contribuição da IA:** Registro do resultado do workflow #45 e atualização das pendências de criptografia em repouso, offsite, recorrência e RTO.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0155
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `docs/RNF-SEC/AUDITORIA-REQUISITOS-SEGURANCA.md`, `docs/RNF-SEC/Planos de implentação/IMPLEMENTACAO-RNF-SEC-05-13-14-15-16.md`, `docs/RNF-SEC/RUNBOOK-RESTAURACAO-BACKUP.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Histórico do Actions confirma backups agendados; documentação esclarece RTO, disponibilidade mensal e pendências de evidência.
+- **Tratamento de dados pessoais:** Não houve tratamento de dados pessoais.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Confirmar a recorrência dos backups em Actions e explicar as metas de recuperação e disponibilidade.
+- **Etapa da atividade:** Atualização da auditoria, plano de implementação e runbook após consulta ao histórico de execuções.
+- **Tipo de contribuição da IA:** Registro das execuções agendadas observadas e explicação operacional do RTO e do monitoramento de disponibilidade de 99,5%.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0156
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `docs/RNF-SEC/Planos de implentação/IMPLEMENTACAO-RNF-SEC-17.md`, `docs/RNF-SEC/AUDITORIA-REQUISITOS-SEGURANCA.md`, `docs/RNF-SEC/RUNBOOK-RESTAURACAO-BACKUP.md`, `docs/RNF-SEC/Planos de implentação/IMPLEMENTACAO-RNF-SEC-05-13-14-15-16.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Criado plano de implementação e teste para RPO/RTO; RNF-SEC-17 marcada como IMPLEMENTAÇÃO FUTURA e vinculada ao plano.
+- **Tratamento de dados pessoais:** Não houve tratamento de dados pessoais.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Planejar validação segura dos objetivos de recuperação da RNF-SEC-17 e vincular o plano à auditoria.
+- **Etapa da atividade:** Atualização de documentação de requisitos, plano de teste e runbook.
+- **Tipo de contribuição da IA:** Criação do plano de implementação e testes isolados para medir RPO/RTO e atualização dos links e status associados.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0157
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `docs/RNF-SEC/AUDITORIA-REQUISITOS-SEGURANCA.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** RNF-SEC-18 marcada como Atende pela rotina automatizada validada, com exercício manual trimestral explicitamente pendente até o fim do ciclo.
+- **Tratamento de dados pessoais:** Não houve tratamento de dados pessoais.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Atualizar a classificação da RNF-SEC-18 conforme a rotina automática validada e o prazo trimestral ainda em andamento.
+- **Etapa da atividade:** Atualização da classificação e do resumo da auditoria de segurança.
+- **Tipo de contribuição da IA:** Ajuste documental do status com ressalva explícita de que o exercício manual trimestral ainda deve ser realizado e registrado.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0158
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `docs/RNF-SEC/FORNECEDORES-E-TERCEIROS.md`, `docs/RNF-SEC/AUDITORIA-REQUISITOS-SEGURANCA.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Termos não verificados dos fornecedores registrados como riscos aceitos com responsável; RNF-SEC-20 atualizada para Atende com ressalva explícita.
+- **Tratamento de dados pessoais:** Sim — o nome do responsável informado pelo usuário foi registrado para atribuição dos riscos; nenhum dado pessoal de cidadãos foi usado.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Registrar a aceitação dos riscos de fornecedores solicitada e alinhar o status da RNF-SEC-20 ao registro documentado.
+- **Etapa da atividade:** Atualização do registro de fornecedores e da auditoria de segurança.
+- **Tipo de contribuição da IA:** Substituição da lista de pendências por um registro de riscos aceitos com responsável e atualização do status e do resumo da RNF-SEC-20.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0159
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `docs/RNF-SEC/Planos de implentação/IMPLEMENTACAO-RNF-SEC-22.md`, `docs/RNF-SEC/AUDITORIA-REQUISITOS-SEGURANCA.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Criado plano futuro de gestão de secrets e rotação; auditoria da RNF-SEC-22 detalha controles existentes e lacunas.
+- **Tratamento de dados pessoais:** Sim — o nome do revisor foi registrado para cumprir o formato do registro; nenhum dado pessoal de cidadãos foi usado.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Documentar como tarefa futura a designação de responsável DevOps, revisão de menor privilégio e rotação periódica de credenciais.
+- **Etapa da atividade:** Atualização da auditoria e criação de plano de implementação futuro.
+- **Tipo de contribuição da IA:** Criação do plano de ações e critérios de aceite, com atualização do status e link da RNF-SEC-22.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0160
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `backend/Dockerfile`, `backend/docker-compose.yml`, `backend/.dockerignore`, `docs/RNF-SEC/AUDITORIA-REQUISITOS-SEGURANCA.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Recriados Dockerfile, Compose e dockerignore para o backend; auditoria atualizada, mantendo RNF-SEC-23 parcial pelo plano de saída pendente.
+- **Tratamento de dados pessoais:** Não houve tratamento de dados pessoais.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Restaurar a configuração Docker local do backend e corrigir a evidência da RNF-SEC-23.
+- **Etapa da atividade:** Criação de configuração Docker, validação do Compose e atualização da documentação de segurança.
+- **Tipo de contribuição da IA:** Criação do Dockerfile, Compose e regras de exclusão do contexto; atualização da avaliação do requisito de portabilidade.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0161
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `docs/RNF-SEC/README.md`, `docs/RNF-SEC/AUDITORIA-REQUISITOS-SEGURANCA.md`, `docs/RNF-SEC/FORNECEDORES-E-TERCEIROS.md`, `docs/RNF-SEC/RUNBOOK-RESTAURACAO-BACKUP.md`, `docs/RNF-SEC/Planos de implentação/` (remoção dos planos RNF-SEC-01, 02, 03, 04, 06, 07, 08, 09, 10, 11 e 12), `docs/RNF-SEC/Planos de implementação/` (planos ativos 05/15, 17 e 22), `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Removidos planos concluídos, organizados os planos ativos em pasta corrigida e criado índice para os documentos de segurança e LGPD.
+- **Tratamento de dados pessoais:** Houve exposição incidental a dado de contato preexistente durante a inspeção documental; ele não foi usado nem reproduzido na alteração.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Organizar a documentação de segurança e manter acessíveis somente os planos pendentes ou parcialmente concluídos.
+- **Etapa da atividade:** Organização documental, atualização de referências e validação.
+- **Tipo de contribuição da IA:** Classificação dos planos conforme os status existentes, remoção dos concluídos, correção do nome da pasta, criação de índice e atualização de links.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0162
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `docs/RNF-SEC/Planos de implementação/IMPLEMENTACAO-RNF-SEC-23.md`, `docs/RNF-SEC/AUDITORIA-REQUISITOS-SEGURANCA.md`, `docs/RNF-SEC/FORNECEDORES-E-TERCEIROS.md`, `docs/RNF-SEC/README.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Documentados planos de saída para os fornecedores do inventário; RNF-SEC-23 atualizada para Atende com migrações ainda não executadas.
+- **Tratamento de dados pessoais:** Sim — o nome do revisor foi registrado para cumprir o formato do registro; nenhum dado pessoal de cidadãos foi usado.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Documentar como substituir cada fornecedor e atualizar a avaliação da RNF-SEC-23.
+- **Etapa da atividade:** Criação do plano de saída e atualização dos links e status documentais.
+- **Tipo de contribuição da IA:** Elaboração de passos de migração, critérios de validação e rollback para cada dependência externa, vinculados à auditoria e ao índice.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0163
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `.github/workflows/backup.yml`, `backend/README.md`, `automation/docs/Cobertura do Backlog de Automação.md`, `docs/Segurança da Informação/README.md`, `docs/Segurança da Informação/arquitetura/ARQUITETURA-AUTENTICACAO-AUTORIZACAO.md`, `docs/Segurança da Informação/requisitos e auditoria/AUDITORIA-REQUISITOS-SEGURANCA.md`, `docs/Segurança da Informação/requisitos e auditoria/JUSTIFICATIVA-RNF-SEC-12-ATENDE.md`, `docs/Segurança da Informação/requisitos e auditoria/Requisitos de Segurança - v2.md`, `docs/Segurança da Informação/lgpd/FORNECEDORES-E-TERCEIROS.md`, `docs/Segurança da Informação/lgpd/PLANO-CONFORMIDADE-LGPD.md`, `docs/Segurança da Informação/lgpd/POLITICA-DE-PRIVACIDADE.md`, `docs/Segurança da Informação/operacao/RUNBOOK-RESTAURACAO-BACKUP.md`, `docs/Segurança da Informação/Planos de implementação/IMPLEMENTACAO-RNF-SEC-05-13-14-15-16.md`, `docs/Segurança da Informação/Planos de implementação/IMPLEMENTACAO-RNF-SEC-17.md`, `docs/Segurança da Informação/Planos de implementação/IMPLEMENTACAO-RNF-SEC-22.md`, `docs/Segurança da Informação/Planos de implementação/IMPLEMENTACAO-RNF-SEC-23.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Reorganizada a documentação de segurança, corrigidos status e referências, e criado um hub orientador para a cadeira de Segurança da Informação.
+- **Tratamento de dados pessoais:** Sim — nomes e contato já presentes nos documentos foram consultados para revisar consistência; não foram alterados nem reproduzidos.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Atualizar os documentos de segurança, corrigir divergências e links, e organizar os materiais como guia de navegação da cadeira.
+- **Etapa da atividade:** Reorganização documental, revisão de status/evidências, atualização do hub e validação de referências.
+- **Tipo de contribuição da IA:** Edição e movimentação de documentos, revisão das classificações de requisitos, correção de links locais e estruturação do guia da cadeira.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0164
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `mobile/src/services/auth-service.ts`, `mobile/src/views/profile-security-view.tsx`, `docs/Segurança da Informação/requisitos e auditoria/AUDITORIA-REQUISITOS-SEGURANCA.md`, `docs/Segurança da Informação/lgpd/PLANO-CONFORMIDADE-LGPD.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Adicionada exportação JSON na tela de segurança com OTP de uso único e compartilhamento do sistema; auditoria e plano LGPD atualizados.
+- **Tratamento de dados pessoais:** Sim — apenas o nome do revisor foi registrado; nenhum dado real de titular ou conteúdo de exportação foi acessado.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Implementar a exportação de dados pessoais na interface com confirmação adicional e sincronizar a documentação de segurança e LGPD.
+- **Etapa da atividade:** Implementação da interface e do fluxo MFA, atualização documental e validação por lint e verificação de tipos.
+- **Tipo de contribuição da IA:** Adição de contrato tipado para a resposta de exportação, fluxo de OTP crítico e compartilhamento JSON nativo; atualização dos status RNF-SEC-11 e L4.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0165
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `backend/README.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Documentado como construir, iniciar, verificar e encerrar o ambiente Docker Compose do backend, incluindo persistência do banco e seed.
+- **Tratamento de dados pessoais:** Houve — apenas o nome do revisor foi registrado; nenhum outro dado pessoal foi utilizado.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Explicar como usar e executar localmente os containers Docker do backend.
+- **Etapa da atividade:** Atualização da documentação e validação da configuração Docker Compose.
+- **Tipo de contribuição da IA:** Redação e edição de instruções operacionais com base nos serviços e comandos configurados no Compose.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0166
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `docs/Segurança da Informação/Planos de implementação/IMPLEMENTACAO-RNF-SEC-15-DISPONIBILIDADE.md`, `docs/Segurança da Informação/requisitos e auditoria/AUDITORIA-REQUISITOS-SEGURANCA.md`, `docs/Segurança da Informação/Planos de implementação/IMPLEMENTACAO-RNF-SEC-05-13-14-15-16.md`, `docs/Segurança da Informação/operacao/RUNBOOK-RESTAURACAO-BACKUP.md`, `docs/Segurança da Informação/README.md`, `backend/README.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Criado plano futuro de monitoramento externo; auditoria e runbooks deixam claro que 99,5% ainda não foi comprovado.
+- **Tratamento de dados pessoais:** Não houve tratamento de dados pessoais.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Documentar as etapas futuras para medir e evidenciar a disponibilidade mensal de 99,5% da RNF-SEC-15.
+- **Etapa da atividade:** Atualização do plano, auditoria, runbook e documentação técnica de operação.
+- **Tipo de contribuição da IA:** Criação do plano de implementação futura, atualização do status e referências da auditoria, e alinhamento da documentação do backend e do runbook.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0167
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `docs/plano_de_implementacao.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Atualizado o status do plano ETL, distinguindo implementação em código de validações pendentes e registrando divergências de soft delete e minimização de dados.
+- **Tratamento de dados pessoais:** Nenhum dado pessoal de cidadãos foi acessado ou processado; foi revisada apenas documentação técnica.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Atualizar o plano do ETL com o estado atual do código e as pendências verificadas.
+- **Etapa da atividade:** Revisão de implementação e atualização documental.
+- **Tipo de contribuição da IA:** Comparação do plano com o backend, mobile e ETL; classificação do trabalho implementado e das pendências de privacidade, soft delete e validação operacional.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0168
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `docs/Segurança da Informação/requisitos e auditoria/AUDITORIA-REQUISITOS-SEGURANCA.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Substituído o resumo da auditoria por um relatório conciso de confiabilidade, segurança, evidências e limitações.
+- **Tratamento de dados pessoais:** Sim — apenas o nome do revisor foi registrado; nenhum dado pessoal de cidadão foi acessado ou processado.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Sintetizar controles implementados e limitações numa avaliação de confiabilidade e segurança do software.
+- **Etapa da atividade:** Atualização da documentação de auditoria.
+- **Tipo de contribuição da IA:** Redação e síntese das evidências de segurança existentes, preservando ressalvas operacionais e requisitos pendentes.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0169
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `docs/Segurança da Informação/requisitos e auditoria/AUDITORIA-REQUISITOS-SEGURANCA.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Expandido o relatório de confiabilidade para aproximadamente cinco minutos, detalhando controles implementados e mantendo breve a seção de pontos em aberto.
+- **Tratamento de dados pessoais:** Sim — apenas o nome do revisor foi registrado; nenhum dado pessoal de cidadão foi acessado ou processado.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Ampliar o relatório de confiabilidade e segurança conforme solicitado.
+- **Etapa da atividade:** Atualização da documentação de auditoria.
+- **Tipo de contribuição da IA:** Redação e organização das evidências de autenticação, privacidade, proteção operacional, auditoria e recuperação.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0170
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `docs/Segurança da Informação/requisitos e auditoria/AUDITORIA-REQUISITOS-SEGURANCA.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Encurtado o relatório de confiabilidade para aproximadamente quatro minutos, mantendo os controles implementados e as ressalvas essenciais.
+- **Tratamento de dados pessoais:** Sim — apenas o nome do revisor foi registrado; nenhum dado pessoal de cidadão foi acessado ou processado.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Ajustar o relatório de confiabilidade à duração de leitura solicitada.
+- **Etapa da atividade:** Atualização da documentação de auditoria.
+- **Tipo de contribuição da IA:** Síntese da descrição dos controles e evidências já documentados.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.
+
+## Registro da atividade 0171
+
+- **Revisado por (nome do usuário que está fazendo as edições):** Raphael Miranda — revisão humana pendente
+- **Arquivo / Arquivos alterado(s):** `README.md`, `USO_IA/Raphael-Miranda.md`
+- **Breve resumo do que foi feito (200 caracteres ou menos):** Atualizado o README para refletir funcionalidades, arquitetura, módulos de dados, testes e limitações atuais do projeto.
+- **Tratamento de dados pessoais:** Sim — apenas o nome do revisor foi registrado; nenhum dado pessoal de cidadão foi acessado ou processado.
+- **Alterado pela IA (nome da IA, versão da IA):** Copilot SDK no VS Code (versão não informada)
+- **Finalidade do uso da IA:** Corrigir informações desatualizadas e lacunas identificadas na documentação principal do projeto.
+- **Etapa da atividade:** Revisão, atualização e validação documental.
+- **Tipo de contribuição da IA:** Comparação do README com as configurações e guias dos módulos mobile, backend, automação, ETL e MCP; correção e atualização do texto.
+- **Confirmação de revisão crítica e responsabilidade humana:** A revisão crítica final e a responsabilidade pelo resultado permanecem com Raphael Miranda; revisão humana pendente.

@@ -1,4 +1,5 @@
 <!-- Created by AI. -->
+<!-- Updated by AI. -->
 
 # Plano de conformidade LGPD
 
@@ -6,7 +7,7 @@
 **Escopo:** aplicativo mobile, backend, banco de dados, ETL e backups
 **Versão:** 1.0
 **Data:** 19/11/2026
-**Documentos relacionados:** [Política de Privacidade](POLITICA-DE-PRIVACIDADE.md), [Arquitetura de autenticação e autorização](ARQUITETURA-AUTENTICACAO-AUTORIZACAO.md), [Fornecedores e terceiros](FORNECEDORES-E-TERCEIROS.md), [Requisitos de Segurança - v2](Requisitos%20de%20Segurança%20-%20v2.md), [Runbook de restauração de backup](RUNBOOK-RESTAURACAO-BACKUP.md)
+**Documentos relacionados:** [Política de Privacidade](POLITICA-DE-PRIVACIDADE.md), [Arquitetura de autenticação e autorização](../arquitetura/ARQUITETURA-AUTENTICACAO-AUTORIZACAO.md), [Fornecedores e terceiros](FORNECEDORES-E-TERCEIROS.md), [Requisitos de Segurança - v2](../requisitos%20e%20auditoria/Requisitos%20de%20Seguran%C3%A7a%20-%20v2.md), [Runbook de restauração de backup](../operacao/RUNBOOK-RESTAURACAO-BACKUP.md)
 
 ## 1. Objetivo
 
@@ -167,7 +168,7 @@ de contas. **Todos exigem validação do controlador.**
 | Confirmação de tratamento | `GET /auth/me` e perfil no app | `/profile` | Implementado |
 | Acesso | `GET /auth/me`, detalhe de chamados | `/profile`, `/demands/:id` | Implementado |
 | Correção | `PUT /auth/me` | `/profile/edit` | Implementado |
-| Portabilidade | `GET/POST /auth/me/export` (JSON) | API; **sem botão no app** | Parcial (L4) |
+| Portabilidade | `POST /auth/me/export` (JSON) | `/profile/security`; OTP de ação crítica e compartilhamento nativo | Implementado |
 | Informação sobre compartilhamento | Política de privacidade, seção 4 | Documento | Implementado |
 | Anonimização | `PATCH /auth/me/anonymization` + modo `anonymize` | `/profile/security` | Implementado |
 | Bloqueio | Desativação de usuário pelo Admin (`status`) | `/admin/users` | Parcial (não é autoatendimento) |
@@ -177,16 +178,19 @@ de contas. **Todos exigem validação do controlador.**
 
 ### 7.2 Proteção do canal de atendimento
 
-Toda operação sensível exige **senha + OTP de ação crítica**:
+As operações críticas exigem **OTP de ação crítica**. Exclusão e alteração de
+senha também exigem a senha atual; a exportação exige o OTP, sem solicitar a
+senha novamente:
 
 1. `POST /auth/2fa/request-critical` com a ação (`export`, `delete`,
    `anonymization`, `password`);
 2. código de 6 dígitos por e-mail, válido por 5 minutos;
 3. `verificationToken` de uso único enviado junto da operação.
 
-Isso impede que alguém com um token de sessão roubado exclua a conta ou exporte
-dados sem o segundo fator. Detalhes em
-[ARQUITETURA-AUTENTICACAO-AUTORIZACAO.md](ARQUITETURA-AUTENTICACAO-AUTORIZACAO.md),
+O backend consome o token de verificação de uso único antes de exportar os
+dados. Assim, um token de sessão roubado, sozinho, não permite exportar,
+excluir a conta ou alterar a senha. Detalhes em
+[ARQUITETURA-AUTENTICACAO-AUTORIZACAO.md](../arquitetura/ARQUITETURA-AUTENTICACAO-AUTORIZACAO.md),
 seção 4.6.
 
 ### 7.3 Prazos de resposta
@@ -250,7 +254,7 @@ e registrá-las no relatório de impacto quando houver dados pessoais.
 5. **Registro** — manter o registro do incidente com cronologia, causa e ações.
 6. **Pós-incidente** — revisar controles e atualizar este plano.
 
-Runbook técnico de recuperação: [RUNBOOK-RESTAURACAO-BACKUP.md](RUNBOOK-RESTAURACAO-BACKUP.md).
+Runbook técnico de recuperação: [RUNBOOK-RESTAURACAO-BACKUP.md](../operacao/RUNBOOK-RESTAURACAO-BACKUP.md).
 
 ## 11. Lacunas e plano de ação
 
@@ -259,7 +263,7 @@ Runbook técnico de recuperação: [RUNBOOK-RESTAURACAO-BACKUP.md](RUNBOOK-RESTA
 | L1 | Exclusão de conta apaga chamados por cascata | Perda de prestação de contas | Trocar cascata por *soft delete* + anonimização do vínculo | Alta |
 | L2 | Sem rotina de expurgo de chamados, auditoria e histórico | Retenção além do necessário (art. 15/16) | Job agendado com prazos aprovados | Alta |
 | L3 | Sem expurgo de refresh tokens e OTP expirados | Acúmulo de dados desnecessários | Job diário de limpeza | Média |
-| L4 | Exportação de dados só via API | Portabilidade pouco acessível (art. 18, V) | Botão no portal de direitos com download/ compartilhamento | Média |
+| L4 | Exportação de dados estava disponível só via API | Portabilidade pouco acessível (art. 18, V) | **Concluída:** ação em `/profile/security`; valida OTP de uso único e abre o compartilhamento nativo do JSON sem salvar cópia local | Média |
 | L5 | Base legal do registro de ocorrência não decidida | Tratamento sem base documentada | Decisão formal do controlador + registro no ROPA | Alta |
 | L6 | Sem reconsentimento nem revogação de consentimento na UI | Consentimento desatualizado | Tela de consentimentos + fluxo de nova versão | Média |
 | L7 | Região dos operadores não verificada | Transferência internacional sem salvaguarda | Confirmar região e cláusulas contratuais | Alta |
@@ -277,7 +281,7 @@ Runbook técnico de recuperação: [RUNBOOK-RESTAURACAO-BACKUP.md](RUNBOOK-RESTA
 | Transparência (política acessível e versionada) | ✅ |
 | Consentimento com evidência | ✅ |
 | Revogação de consentimento | ❌ |
-| Atendimento aos direitos do titular | 🟡 Parcial (exportação sem UI) |
+| Atendimento aos direitos do titular | 🟡 Parcial (bloqueio não é autoatendimento; exportação implementada) |
 | Segurança técnica e administrativa | ✅ |
 | Registro de operações (ROPA) | ❌ |
 | Política de retenção e descarte | 🟡 Definida, sem execução automática |

@@ -1,4 +1,5 @@
 <!-- Created by AI. -->
+<!-- Updated by AI. -->
 
 # Implementação — RNF-SEC-05, 13, 14, 15 e 16
 
@@ -6,21 +7,28 @@
 
 | Requisito | Status | Resumo |
 |---|---|---|
-| RNF-SEC-05 — Criptografia no banco | **Parcial (backups atendidos)** | Backups cifrados com AES-256. Criptografia dos volumes é responsabilidade do provedor (TODO: evidência) |
+| RNF-SEC-05 — Criptografia no banco | **Parcial (backup de produção validado; cifragem dos volumes pendente)** | CI verifica AES-256 e a execução #45 gerou/restaurou o backup de produção; falta evidência do Neon para a cifragem AES-256 em repouso |
 | RNF-SEC-13 — SQL injection e validação | **Atendido nas rotas do app (admin e gestor como recomendação)** | SQL injection já atendido. Validação com Zod nas rotas de auth e denúncias; P2000 vira 400 |
 | RNF-SEC-14 | **Lacuna no documento** | O número não existe na v1 nem na v2 dos requisitos |
-| RNF-SEC-15 — Backup e SLA | **Parcial (backup pronto; produção depende de secrets e de decisões)** | Scripts, workflow, teste de restore e runbook prontos |
-| RNF-SEC-16 — Logs de segurança | **Atendido no código (centralização e retenção dependem da plataforma)** | Logger com mascaramento, logs sem e-mail ou token, eventos de falha de login e bloqueio |
+| RNF-SEC-15 — Backup e SLA | **Parcial (backup diário em funcionamento; monitoramento externo futuro; offsite e RTO pendentes)** | Histórico do Actions confirma execuções agendadas bem-sucedidas; faltam exercício manual de recuperação, confirmação do offsite e medição de disponibilidade. Seguir o [plano futuro de monitoramento externo](IMPLEMENTACAO-RNF-SEC-15-DISPONIBILIDADE.md) |
+| RNF-SEC-16 — Logs de segurança | **Atendido** | Logger com mascaramento e eventos de segurança; consulta à API da Render confirmou coleta centralizada dos logs de aplicação. Não houve falha de login em produção disponível para verificar um evento real. |
 
 **Onde está o código:**
 
 | Repositório | O que contém |
 |---|---|
 | `camilamta275/fiscalize-mobile` | Backup e restauração: `ops/backup/`, `.github/workflows/backup.yml` e esta documentação |
-| `rapheto/fiscalize-backend` (submódulo `backend/`), branch `feature/rnf-sec-05-13-15-16` | Logs (RNF-SEC-16) e validação (RNF-SEC-13) |
+| `rapheto/fiscalize-backend` (submódulo `backend/`), PR #4 mergeado em `main` | Logs (RNF-SEC-16) e validação (RNF-SEC-13); merge `7a48e4f` |
 
-Depois do merge no backend, o ponteiro do submódulo no repositório mobile
-precisa ser atualizado.
+O PR #4 foi mergeado em 27/11/2026. Em 05/12/2026, o ponteiro do submódulo
+`backend` na branch `main` de `camilamta275/fiscalize-mobile` era `99001c1`,
+que contém os arquivos `src/middlewares/validate.ts` e `src/validators/`.
+
+No escopo atual da RNF-SEC-13, as rotas mobile de autenticação e denúncias
+estão validadas por schemas ou por verificações manuais documentadas nos
+controllers. As rotas administrativas/gestor adicionais e upload de imagens
+ficam fora do escopo; não há upload no app. A validação dessas rotas permanece
+como recomendação, não como bloqueio para o status atual.
 
 **Testes no CI:** o `regressao.yml` do mobile já roda `npm test` do backend
 (jobs `unit` e `regression`) na versão apontada pelo submódulo. O backend não
@@ -43,8 +51,9 @@ ainda não temos estão marcados como **TODO**, com responsável sugerido.
 ### O que já existia
 
 Nada no repositório. O backend só consome a `DATABASE_URL`
-(`backend/src/config/prisma.ts`). O banco de produção é gerenciado por um
-provedor externo, ainda não confirmado (Railway ou Neon).
+(`backend/src/config/prisma.ts`). O responsável confirmou em 05/12/2026 que o
+banco principal de produção está no Neon; o banco do ETL usa outra conexão,
+`ETL_DATABASE_URL`.
 
 ### O que foi implementado
 
@@ -75,9 +84,10 @@ Detalhes:
 Num banco gerenciado, o disco pertence ao provedor. A aplicação não tem acesso
 ao volume, e o PostgreSQL da comunidade não oferece criptografia transparente de
 dados (TDE). Não existe implementação possível no código do Fiscalize. O papel
-do time é **escolher um provedor que cifre os volumes e guardar a evidência**
-(página de segurança ou documentação do provedor). Não afirmamos aqui que o
-provedor atual cifra os volumes, porque o provedor ainda não foi confirmado.
+do time é **guardar a evidência de que o provedor cifra os volumes com AES-256
+e documentar o gerenciamento das chaves**. O Neon foi confirmado como provedor
+do banco principal, mas essa evidência específica ainda não foi anexada; por
+isso, a RNF-SEC-05 permanece parcial.
 
 **2. Criptografia de colunas (por exemplo, CPF).**
 Desproporcional neste momento:
@@ -116,9 +126,9 @@ Recomendação: reavaliar se o sistema passar a guardar dados sensíveis
 
 | TODO | Responsável sugerido |
 |---|---|
-| Confirmar o provedor do banco de produção e anexar a evidência de criptografia dos volumes em repouso (algoritmo e quem gerencia a chave) | Quem administra a conta de produção (Railway) |
-| Definir quem guarda a `BACKUP_PASSPHRASE` fora do GitHub e onde (cofre do grupo, com pelo menos duas pessoas com acesso) | Grupo, com registro no documento de Backup |
-| Definir a rotação da passphrase. Backups antigos continuam exigindo a passphrase antiga até expirarem (30 dias) | Grupo |
+| Anexar a evidência do Neon para criptografia AES-256 dos volumes em repouso e gerenciamento das chaves | Quem administra a conta de produção |
+| Guardar a passphrase correspondente aos artefatos fora do GitHub, com acesso dos responsáveis; manter cada chave até os artefatos correspondentes expirarem ou serem removidos | Grupo |
+| Definir a rotação da passphrase sem perder acesso aos artefatos ainda retidos | Grupo |
 
 ---
 
@@ -332,7 +342,7 @@ manuais rota a rota, com a suíte de API como rede de segurança.
 ## RNF-SEC-14 — Lacuna na numeração
 
 A numeração dos requisitos pula da RNF-SEC-13 para a RNF-SEC-15, tanto na v1
-quanto na v2 (`docs/RNF-SEC/Requisitos de Segurança - v2.md`). Não há conteúdo
+quanto na v2 (`docs/Segurança da Informação/requisitos e auditoria/Requisitos de Segurança - v2.md`). Não há conteúdo
 a implementar.
 
 **TODO (autores do documento de requisitos):** decidir entre renumerar os
@@ -368,19 +378,26 @@ auditorias futuras não a tratem como esquecida.
 | `ops/backup/docker-run.sh` | Roda os scripts na imagem oficial `postgres:<PG_VERSION>`, que traz `pg_dump`, `pg_restore`, `psql` e `gpg` na versão certa |
 | `ops/backup/common.sh` (`use_pg_url`) | A senha do banco nunca vai na linha de comando (visível em `ps`): os clientes recebem a URL sem senha, e a senha vai em `PGPASSWORD`, decodificada do percent-encoding da URL |
 | `.github/workflows/backup.yml` | Job **teste**: backup, conferência do AES-256, restore com passphrase errada (deve falhar), restore e verificação contra um Postgres temporário. Jobs **verificar-producao** e **producao**: backup diário às 06:47 UTC, teste de restore do arquivo do dia e artefato com retenção de 30 dias |
-| `docs/RNF-SEC/RUNBOOK-RESTAURACAO-BACKUP.md` | Procedimento de restauração, para incidentes e para o documento de Backup |
+| `docs/Segurança da Informação/operacao/RUNBOOK-RESTAURACAO-BACKUP.md` | Procedimento de restauração, para incidentes e para o documento de Backup |
 | `.gitignore` | Impede versionar `backups/` e arquivos de dump |
 
-**Modo produção preparado, mas inativo.** O job `producao` só roda se os
-secrets `BACKUP_DATABASE_URL` e `BACKUP_PASSPHRASE` estiverem cadastrados. Sem
-eles, o job `verificar-producao` registra um aviso e o backup é pulado, sem
-falhar o workflow. Para ativar:
+**Produção ativada e validada em execução manual.** Na [execução #45 de
+05/12/2026](https://github.com/camilamta275/fiscalize-mobile/actions/runs/47556161843),
+os jobs **Verificar configuração de produção**, **Teste de backup e restore** e
+**Backup de produção** passaram; o workflow publicou o artefato
+`backup-fiscalize-47556161843`. O job de produção restaurou o backup num
+Postgres temporário e verificou o schema/migrations. A execução confirma que
+os secrets `BACKUP_DATABASE_URL` e `BACKUP_PASSPHRASE` e a variável
+`BACKUP_PG_VERSION=18` estão configurados e funcionaram nessa execução.
 
-1. cadastrar os dois secrets em *Settings > Secrets and variables > Actions*;
-2. se o Postgres de produção não for a versão 16, criar a variável
-   `BACKUP_PG_VERSION` com a versão de produção;
-3. executar manualmente (*Run workflow*, com **producao** marcado) e conferir o
-   resumo.
+O histórico do [workflow no Actions](https://github.com/camilamta275/fiscalize-mobile/actions/workflows/backup.yml)
+confirma execuções agendadas bem-sucedidas de 19 a 30/11 e de 02 a 05/12/2026;
+não há execução agendada listada em 01/12. A [execução agendada de
+05/12](https://github.com/camilamta275/fiscalize-mobile/actions/runs/47539052325)
+e a execução manual #45 passaram. A recorrência está funcionando, mas as
+próximas execuções devem continuar sendo acompanhadas. Isso não mede o tempo
+necessário para recuperar o serviço completo; esse é o exercício manual de
+RTO descrito no runbook.
 
 **Versão do pg_dump.** O `pg_dump` precisa ter versão igual ou maior que a do
 servidor; com versão menor, ele recusa a conexão (`server version mismatch`).
@@ -439,31 +456,32 @@ pg_dump 16.15:
   servem para esse teste.)
 - Lint: `actionlint` 1.7.7 e `shellcheck` 0.10.0 sem avisos.
 - No GitHub, o job **Teste de backup e restore** passou no push da branch.
+- Na execução manual [#45, em 05/12/2026](https://github.com/camilamta275/fiscalize-mobile/actions/runs/47556161843),
+  passaram os jobs de configuração, teste e backup de produção; foi publicado
+  um artefato e o backup de produção foi restaurado no Postgres temporário do
+  runner.
+- O histórico do Actions mostra execuções agendadas bem-sucedidas de 19 a
+  30/11 e de 02 a 05/12/2026; não há execução agendada listada em 01/12.
 
 ### O que não foi implementado e por quê
 
-**1. SLA de 99,5%.** Disponibilidade não se implementa no código: é uma meta
-operacional que depende do provedor de hospedagem, do plano contratado e de
-monitoramento. O que o time pode fazer é **medir**:
+**1. SLA de 99,5% — implementação futura.** Disponibilidade não se implementa
+somente no código: é uma meta operacional que depende do serviço de hospedagem
+e de medição independente. O monitor externo ainda não está configurado nem há
+relatório mensal que comprove o SLA. As etapas, critérios de medição e
+evidências esperadas estão no [plano futuro de monitoramento
+externo](IMPLEMENTACAO-RNF-SEC-15-DISPONIBILIDADE.md).
 
 | Mês | Indisponibilidade máxima permitida (99,5%) |
 |---|---|
 | 30 dias | 3,6 h = **3 h 36 min** |
 | 31 dias | 3,72 h = 3 h 43 min 12 s |
 
-Como medir:
-
-- **Indicador:** percentual de verificações bem-sucedidas no mês.
-- **Recomendação:** um monitor externo de disponibilidade que consulte
-  `GET /health` a cada 1 a 5 minutos e considere falha qualquer resposta
-  diferente de 200 ou um tempo limite estourado. O `/health` já responde 503
-  quando o banco cai.
-- O monitor precisa rodar **fora** da Railway, para detectar a queda da
-  própria Railway.
-- A ferramenta (serviço gratuito de uptime ou um workflow agendado) fica a
-  critério do grupo.
-- Observação: o `/health` passa pelo `generalRateLimiter`. Um intervalo de
-  1 minuto fica muito abaixo do limite de 100 requisições por minuto por IP.
+Como base para o cálculo, usar a duração real do mês e registrar a regra que
+converte falhas de sondagem em minutos indisponíveis. O endpoint `GET /health`
+é o alvo proposto; o monitor deverá operar fora do Render. A ferramenta,
+frequência e política de confirmação de falha ainda precisam ser selecionadas
+e validadas pelo grupo antes de iniciar a coleta oficial.
 
 **2. "Sem perda de dados históricos".** Com backup diário, essa frase não pode
 ser cumprida: uma falha às 23h perde as escritas desde o último backup. Perda
@@ -511,15 +529,14 @@ e clima), que podem ser regenerados rodando o ETL novamente. Ver a pendência.
 
 | TODO | Responsável sugerido |
 |---|---|
-| Confirmar o provedor do banco de produção (Railway ou Neon), o plano e a versão do Postgres | Quem administra a conta de produção |
+| Confirmar o plano contratado do Neon e suas políticas de backup e recuperação | Quem administra a conta de produção |
 | Verificar se o provedor tem backup nativo ou PITR no plano atual, a retenção e a região; registrar no documento de Backup | Quem administra a conta de produção |
 | Definir se a produção tem dados reais de cidadãos e, a partir disso, o destino offsite definitivo (artefato cifrado ou destino privado) | Grupo, com o responsável pelo documento de Backup |
 | Criar um usuário somente leitura para o backup. Sugestão, se o provedor permitir (PG 14+): `CREATE ROLE fiscalize_backup LOGIN PASSWORD '<gerada>'; GRANT pg_read_all_data TO fiscalize_backup;` | Quem administra o banco de produção |
-| Cadastrar `BACKUP_DATABASE_URL` (com o usuário somente leitura) e `BACKUP_PASSPHRASE`; criar `BACKUP_PG_VERSION` se a versão não for 16 | Administrador do repositório |
-| Guarda da `BACKUP_PASSPHRASE` (ver RNF-SEC-05) | Grupo |
-| Medir o RTO no primeiro exercício de restauração e registrá-lo no runbook | Responsável pelo documento de Backup |
+| Verificar o uso de usuário de backup com permissões mínimas e manter a passphrase correspondente aos artefatos em cofre fora do GitHub | Administrador do repositório e grupo |
+| Executar o [plano de implementação e teste da RNF-SEC-17](IMPLEMENTACAO-RNF-SEC-17.md) e registrar RPO/RTO no runbook | Responsável pelo documento de Backup |
 | Conferir o limite de retenção de artefatos do repositório (no mínimo 30 dias) | Administrador do repositório |
-| Configurar o monitor externo do `/health` e registrar a disponibilidade mensal | Grupo |
+| Seguir o [plano futuro de monitoramento externo](IMPLEMENTACAO-RNF-SEC-15-DISPONIBILIDADE.md), configurar o monitor do `/health` e registrar a disponibilidade mensal | Grupo |
 | Confirmar se o banco do ETL no Neon precisa de backup | Responsável pelo ETL |
 | Aprovar a nova redação da RNF-SEC-15 | Autores do documento de requisitos |
 
@@ -607,10 +624,10 @@ rate limiting (RNF-SEC-12).
   `cron.ts`, `redis.ts`, `demandService.ts` e outros): fora do escopo de
   mudanças pontuais. Eles registram mensagens operacionais sem dados pessoais.
   Recomendação: migrar aos poucos para o `logger`.
-- **Ferramenta de centralização dedicada** (por exemplo, um agregador externo
-  de logs): os logs vão para stdout em JSON, que a plataforma de hospedagem
-  coleta. Contratar uma ferramenta exige decisão de fornecedor (ver o documento
-  de Gestão de fornecedores).
+- **Agregador externo de logs/SIEM:** não configurado. A centralização básica é
+  feita pela Render, que coleta os logs em JSON enviados a stdout. Um agregador
+  externo pode ser adotado futuramente se houver necessidade de retenção maior
+  ou análise adicional.
 - **Alertas automáticos** (por exemplo, vários `conta_bloqueada` em poucos
   minutos): dependem da ferramenta de centralização.
 - **Persistir os eventos no banco:** ver "Por que log e não banco" acima.
@@ -642,14 +659,18 @@ rate limiting (RNF-SEC-12).
    Resultado no teste local: `login_falha` 6, `conta_bloqueada` 1,
    `login_conta_bloqueada` 1, `login_usuario_inexistente` 21, `otp_falha` 5,
    `otp_esgotado` 1; nenhum e-mail e nenhum token.
-4. **Em produção:** filtrar os logs do serviço na Railway por
-   `"category":"security"`.
+4. **Em produção:** consultar os logs do serviço no Dashboard ou pela API da
+   Render (`GET /v1/logs`). Em 05/12/2026, a API retornou logs de aplicação do
+   serviço `fiscalize-backend`, confirmando que a Render coleta o `stdout`.
+   Não houve falha de login em produção disponível para confirmar um evento
+   `login_falha` real; não foi provocada uma falha para teste em produção. Os
+   testes locais já registraram eventos de segurança sem e-mail ou token.
 
 ### Pendências
 
 | TODO | Responsável sugerido |
 |---|---|
-| Confirmar a retenção dos logs no plano atual da Railway e se ela atende ao período de auditoria desejado | Quem administra a conta da Railway |
+| Confirmar o período de retenção vigente do workspace Render, caso a política de auditoria defina um prazo mínimo | Quem administra a conta da Render |
 | Decidir se os eventos de segurança precisam ficar no banco. Se sim, criar uma migration com tabela própria ou FK `ON DELETE SET NULL`/`CASCADE`, preservando a RNF-SEC-08 | Grupo |
 | Definir alertas para picos de `conta_bloqueada`, `otp_esgotado` e `login_usuario_inexistente` (possível ataque de força bruta ou de enumeração) | Grupo |
 | Migrar gradualmente os demais `console.*` para o `logger` | Backend |
@@ -659,5 +680,5 @@ rate limiting (RNF-SEC-12).
 ## Fornecedores e terceiros
 
 O levantamento dos fornecedores e terceiros identificados no código está em
-[FORNECEDORES-E-TERCEIROS.md](../FORNECEDORES-E-TERCEIROS.md), como insumo
+[FORNECEDORES-E-TERCEIROS.md](../lgpd/FORNECEDORES-E-TERCEIROS.md), como insumo
 para as RNFs derivadas do documento de Gestão de fornecedores.

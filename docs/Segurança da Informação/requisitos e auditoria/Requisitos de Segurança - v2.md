@@ -51,6 +51,8 @@
 * **RNF-SEC-22 (Gestão de Credenciais de APIs Externas e Menor Privilégio):** As credenciais de integração com fornecedores (banco, SMTP, push, Redis) devem ficar somente em variáveis de ambiente ou nos secrets da plataforma, nunca no código-fonte nem no bundle do aplicativo. Cada credencial deve usar o menor privilégio possível e ter processo de rotação documentado, com periodicidade definida.  
 * **RNF-SEC-23 (Portabilidade e Mitigação de Vendor Lock-in):** A arquitetura deve usar padrões abertos (PostgreSQL padrão sem extensões proprietárias e containers Docker) para permitir a migração entre provedores caso um fornecedor apresente falha grave de segurança, quebra de SLA ou descontinuidade. Cada fornecedor deve ter um plano de saída registrado.
 
+> **Nota de escopo — RNF-SEC-19:** o grupo decidiu retirar este requisito do escopo do produto. Ele permanece documentado para rastreabilidade, mas não representa uma implementação pendente.
+
 **Glossário de Termos de Segurança**
 
 * **AsyncStorage:** Armazenamento chave-valor simples do React Native. Não possui criptografia nativa, sendo totalmente inadequado para guardar tokens de sessão ou senhas.  
