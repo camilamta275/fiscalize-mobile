@@ -1,0 +1,574 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-26T14:01:55+00:00",
+  "run": {
+    "id": "51954440714",
+    "number": "406",
+    "event": "schedule",
+    "branch": "main",
+    "sha": "918129ebb00257cc4190553d4ad0c05e1a8da3fb",
+    "repository": "camilamta275/fiscalize-mobile",
+    "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/51954440714"
+  },
+  "default_branch": "main",
+  "metrics": {
+    "M1": {
+      "id": "M1",
+      "label": "Taxa de sucesso da suíte",
+      "description": "Testes aprovados sobre testes executados nas suítes primárias.",
+      "value": 1.0,
+      "display": "100,0%",
+      "target": "≥ 98%",
+      "status": "green",
+      "note": "91 de 91 executados passaram."
+    },
+    "M2": {
+      "id": "M2",
+      "label": "Testes executados",
+      "description": "Quantidade de casos executados nas suítes primárias.",
+      "value": 94,
+      "display": "94",
+      "target": "> 0",
+      "status": "green",
+      "note": "1 suíte(s) primária(s)."
+    },
+    "M5": {
+      "id": "M5",
+      "label": "Estabilidade das execuções",
+      "description": "Execuções da pipeline sem falha sobre as execuções da janela recente. Quanto maior, melhor: 100% significa que nenhuma execução falhou.",
+      "value": 0.6333333333333333,
+      "display": "63,3%",
+      "target": "≥ 90% (alta); 70% a 89% (média); abaixo de 70% (baixa)",
+      "status": "red",
+      "note": "11 de 30 rodadas de verificação tiveram falha. A versão oficial do produto teve falha recente.",
+      "window_total": 30,
+      "window_failed": 11
+    },
+    "M6": {
+      "id": "M6",
+      "label": "Falhas abertas (falha-ci)",
+      "description": "Issues abertas com o rótulo falha-ci e idade da mais antiga.",
+      "value": 1,
+      "display": "1",
+      "target": "nenhuma com mais de 5 dias",
+      "status": "red",
+      "note": "Falha em aberto há mais de 5 dias."
+    }
+  },
+  "overall": "red",
+  "release": {
+    "status": "red",
+    "decision": "Não liberar",
+    "risk_assumed": "Liberar entregaria ao usuário um problema já conhecido. Em atenção: Estabilidade das execuções (63,3%), Falhas aguardando correção (1).",
+    "attention": [
+      "Estabilidade das execuções (63,3%)",
+      "Falhas aguardando correção (1)"
+    ],
+    "uncovered": [
+      "Registro completo de chamado",
+      "Limites de descrição e endereço",
+      "Formato do protocolo gerado",
+      "Login do gestor e rotas restritas",
+      "Notificação in-app de mudança de status",
+      "Status e linha do tempo do chamado",
+      "Cadastro de novo cidadão",
+      "Filtro e busca na fila do gestor",
+      "Bloqueio de cadastro de menores de 18 anos"
+    ],
+    "uncovered_display": "58%",
+    "bands": [
+      {
+        "status": "green",
+        "name": "Verde",
+        "decision": "Pode liberar",
+        "when": "Todos os indicadores dentro da meta.",
+        "risk": "Só o que não é verificado (lista abaixo) segue por conta da equipe."
+      },
+      {
+        "status": "amber",
+        "name": "Amarelo",
+        "decision": "Liberar só com aceite do risco",
+        "when": "Algum indicador em atenção, sem falha crítica.",
+        "risk": "Quem decide libera sabendo dos pontos em atenção e do que não é verificado."
+      },
+      {
+        "status": "red",
+        "name": "Vermelho",
+        "decision": "Não liberar",
+        "when": "Alguma verificação falhou ou algum indicador está crítico.",
+        "risk": "Liberar entregaria ao usuário um problema já conhecido."
+      }
+    ]
+  },
+  "suites": [
+    {
+      "name": "regression-junit.xml",
+      "total": 94,
+      "passed": 91,
+      "failed": 0,
+      "skipped": 3,
+      "duration": 19.242000000000015,
+      "failures": [],
+      "missing": false,
+      "label": "Regressão completa",
+      "primary": true
+    },
+    {
+      "name": "regression-unit-junit.xml",
+      "total": 27,
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "duration": 0.21200000000000005,
+      "failures": [],
+      "missing": false,
+      "label": "Testes unitários (regressão)",
+      "primary": false
+    }
+  ],
+  "failures": [],
+  "issues": [
+    {
+      "number": 34,
+      "title": "[CI] Falha em \"Regressão\" — main",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/issues/34",
+      "created_at": "2026-11-05T14:50:35Z",
+      "age_days": 50.9662051353125
+    }
+  ],
+  "coverage": {
+    "total": 12,
+    "covered": 3,
+    "partial": 8,
+    "missing": 1,
+    "ratio": 0.5833333333333334,
+    "display": "58%",
+    "status": "amber"
+  },
+  "interpretations": [
+    {
+      "id": "M5",
+      "label": "Estabilidade das execuções",
+      "display": "63,3%",
+      "status": "red",
+      "risk": "11 de 30 rodadas recentes falharam. As entregas ficam menos previsíveis.",
+      "decision": "Resolver a causa das falhas antes de novas entregas."
+    },
+    {
+      "id": "M6",
+      "label": "Falhas aguardando correção",
+      "display": "1",
+      "status": "red",
+      "risk": "1 falha(s) conhecida(s) sem correção. Podem chegar ao usuário.",
+      "decision": "Definir responsável e prazo para cada uma."
+    },
+    {
+      "id": "Cobertura",
+      "label": "Cobertura das funcionalidades",
+      "display": "58%",
+      "status": "amber",
+      "risk": "9 de 12 funcionalidades não são totalmente verificadas.",
+      "decision": "Começar pelas que mais afetam cidadão e gestor."
+    }
+  ],
+  "backlog": [
+    {
+      "id": "TC01",
+      "title": "Login do cidadão com credenciais válidas",
+      "status": "covered",
+      "tests": "test_user_login.py::test_login_user",
+      "note": "Inclui o desafio de MFA de novo dispositivo."
+    },
+    {
+      "id": "TC02",
+      "title": "Login com senha incorreta",
+      "status": "covered",
+      "tests": "test_user_login.py (5 casos)",
+      "note": "Regra coberta via API; a mensagem na tela não é verificada."
+    },
+    {
+      "id": "TC03",
+      "title": "Registro completo de chamado",
+      "status": "partial",
+      "tests": "test_cidadao.py::test_create_demand",
+      "note": "Verifica apenas o HTTP 201, sem validar corpo nem listagem."
+    },
+    {
+      "id": "TC04",
+      "title": "Limites de descrição e endereço",
+      "status": "partial",
+      "tests": "E2E: ocorrencia-descricao-minima.yaml",
+      "note": "Limite da descrição (19/20 caracteres) coberto por E2E no app; ainda sem execução automática na pipeline. Divergência D1 segue aberta no backend."
+    },
+    {
+      "id": "TC05",
+      "title": "Formato do protocolo gerado",
+      "status": "partial",
+      "tests": "E2E: ocorrencia-protocolo.yaml",
+      "note": "Plano alinhado ao backend (DEM-AAAAMMDD-XXXX); coberto por E2E, ainda sem execução automática na pipeline."
+    },
+    {
+      "id": "TC06",
+      "title": "Login do gestor e rotas restritas",
+      "status": "partial",
+      "tests": "E2E: login-gestor.yaml; fluxo-2-acompanhar-notificar.yaml (negativo)",
+      "note": "Login do gestor e bloqueio de \"Atualizar status\" ao cidadão cobertos por E2E; sem execução automática na pipeline."
+    },
+    {
+      "id": "TC08",
+      "title": "Notificação in-app de mudança de status",
+      "status": "partial",
+      "tests": "E2E: fluxo-2-acompanhar-notificar.yaml",
+      "note": "Coberto pelo fluxo E2E registrar, acompanhar e notificar; sem execução automática na pipeline."
+    },
+    {
+      "id": "TC09",
+      "title": "Status e linha do tempo do chamado",
+      "status": "partial",
+      "tests": "E2E: fluxo-2-acompanhar-notificar.yaml",
+      "note": "Mudança de status na lista coberta por E2E; a linha do tempo ainda não é verificada."
+    },
+    {
+      "id": "TC12",
+      "title": "Cadastro de novo cidadão",
+      "status": "partial",
+      "tests": "test_user_creation.py (11 casos)",
+      "note": "Cadastro e validações cobertos pela API; o aceite da política é coberto por E2E (cadastro-aceite-politica.yaml), sem execução automática na pipeline."
+    },
+    {
+      "id": "TC14",
+      "title": "Filtro e busca na fila do gestor",
+      "status": "missing",
+      "tests": "—",
+      "note": "O endpoint GET /gestor/chamados?status= existe, mas não tem teste."
+    },
+    {
+      "id": "TC18",
+      "title": "Exportação de dados pessoais",
+      "status": "covered",
+      "tests": "test_auth_security.py::test_rights_portal_exports_personal_data",
+      "note": "Cobre o portal de direitos com MFA para ação crítica."
+    },
+    {
+      "id": "TC19",
+      "title": "Bloqueio de cadastro de menores de 18 anos",
+      "status": "partial",
+      "tests": "E2E: register-underage.yaml",
+      "note": "Coberto por E2E no app; sem execução automática na pipeline."
+    }
+  ],
+  "gaps": [
+    {
+      "id": "D1",
+      "summary": "O backend não valida os limites do TC04.",
+      "decision": "Definir se a validação fica no backend ou no app e automatizar o caso."
+    },
+    {
+      "id": "D2",
+      "summary": "O formato do protocolo no TC05 estava errado no plano (resolvida: plano atualizado para DEM-AAAAMMDD-XXXX).",
+      "decision": "Manter o plano e o teste E2E alinhados ao formato do backend."
+    },
+    {
+      "id": "D3",
+      "summary": "Seções 5 e 6 do plano são contraditórias.",
+      "decision": "Alinhar as duas seções do plano de testes."
+    },
+    {
+      "id": "D4",
+      "summary": "A numeração de casos não bate entre os documentos.",
+      "decision": "Adotar a numeração da rodada 2 e corrigir a matriz de rastreabilidade."
+    },
+    {
+      "id": "D5",
+      "summary": "O job de testes unitários executa zero testes.",
+      "decision": "Criar testes unitários no backend; exige alteração no repositório do backend."
+    },
+    {
+      "id": "D6",
+      "summary": "O smoke de pull request cobre apenas o health check.",
+      "decision": "Substituir por uma jornada real e mantê-lo como check obrigatório."
+    },
+    {
+      "id": "D7",
+      "summary": "Os fluxos E2E em Maestro existem, mas só rodam sob demanda: a execução na pipeline depende do workflow e2e.yml.",
+      "decision": "Executar a suíte E2E na pipeline (workflow e2e.yml) e acompanhar o resultado como suíte própria."
+    },
+    {
+      "id": "D8",
+      "summary": "TC19 e o aceite de LGPD do TC12 agora têm funcionalidade no app (data de nascimento e aceite da política), mas não são executados na pipeline.",
+      "decision": "Incluir os fluxos E2E de cadastro na execução automática da pipeline."
+    }
+  ],
+  "history": [
+    {
+      "id": 51956875031,
+      "conclusion": "unknown",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-26T13:50:18Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/51956875031",
+      "title": "E2E mobile"
+    },
+    {
+      "id": 51956044444,
+      "conclusion": "success",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-26T13:42:48Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/51956044444",
+      "title": "Backup do banco"
+    },
+    {
+      "id": 51954440714,
+      "conclusion": "unknown",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-26T13:28:31Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/51954440714",
+      "title": "Regressão"
+    },
+    {
+      "id": 51798891925,
+      "conclusion": "failure",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-25T14:21:28Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/51798891925",
+      "title": "E2E mobile"
+    },
+    {
+      "id": 51798426931,
+      "conclusion": "success",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-25T14:17:43Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/51798426931",
+      "title": "Backup do banco"
+    },
+    {
+      "id": 51796835867,
+      "conclusion": "success",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-25T14:05:01Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/51796835867",
+      "title": "Regressão"
+    },
+    {
+      "id": 51604788215,
+      "conclusion": "failure",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-24T14:28:34Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/51604788215",
+      "title": "E2E mobile"
+    },
+    {
+      "id": 51603555190,
+      "conclusion": "success",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-24T14:21:12Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/51603555190",
+      "title": "Backup do banco"
+    },
+    {
+      "id": 51601237514,
+      "conclusion": "success",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-24T14:07:38Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/51601237514",
+      "title": "Regressão"
+    },
+    {
+      "id": 51355981475,
+      "conclusion": "failure",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-23T14:27:27Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/51355981475",
+      "title": "E2E mobile"
+    },
+    {
+      "id": 51354558840,
+      "conclusion": "success",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-23T14:20:41Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/51354558840",
+      "title": "Backup do banco"
+    },
+    {
+      "id": 51351192859,
+      "conclusion": "success",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-23T14:04:36Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/51351192859",
+      "title": "Regressão"
+    },
+    {
+      "id": 51085093522,
+      "conclusion": "failure",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-22T14:40:25Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/51085093522",
+      "title": "E2E mobile"
+    },
+    {
+      "id": 51084399437,
+      "conclusion": "success",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-22T14:37:16Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/51084399437",
+      "title": "Backup do banco"
+    },
+    {
+      "id": 51081336986,
+      "conclusion": "success",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-22T14:23:34Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/51081336986",
+      "title": "Regressão"
+    },
+    {
+      "id": 50844814894,
+      "conclusion": "failure",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-21T16:21:03Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/50844814894",
+      "title": "E2E mobile"
+    },
+    {
+      "id": 50843142651,
+      "conclusion": "success",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-21T16:12:52Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/50843142651",
+      "title": "Backup do banco"
+    },
+    {
+      "id": 50838577184,
+      "conclusion": "success",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-21T15:50:05Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/50838577184",
+      "title": "Regressão"
+    },
+    {
+      "id": 50627930170,
+      "conclusion": "failure",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-20T12:55:43Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/50627930170",
+      "title": "E2E mobile"
+    },
+    {
+      "id": 50627534408,
+      "conclusion": "success",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-20T12:51:41Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/50627534408",
+      "title": "Backup do banco"
+    },
+    {
+      "id": 50626323910,
+      "conclusion": "failure",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-20T12:39:44Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/50626323910",
+      "title": "Regressão"
+    },
+    {
+      "id": 50489437063,
+      "conclusion": "failure",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-19T12:49:56Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/50489437063",
+      "title": "E2E mobile"
+    },
+    {
+      "id": 50489037912,
+      "conclusion": "success",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-19T12:45:39Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/50489037912",
+      "title": "Backup do banco"
+    },
+    {
+      "id": 50487930588,
+      "conclusion": "failure",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-19T12:33:57Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/50487930588",
+      "title": "Regressão"
+    },
+    {
+      "id": 50305104271,
+      "conclusion": "failure",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-18T13:28:27Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/50305104271",
+      "title": "E2E mobile"
+    },
+    {
+      "id": 50304098370,
+      "conclusion": "success",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-18T13:22:20Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/50304098370",
+      "title": "Backup do banco"
+    },
+    {
+      "id": 50300858648,
+      "conclusion": "success",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-18T13:02:56Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/50300858648",
+      "title": "Regressão"
+    },
+    {
+      "id": 50068376910,
+      "conclusion": "failure",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-17T13:51:07Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/50068376910",
+      "title": "E2E mobile"
+    },
+    {
+      "id": 50067376105,
+      "conclusion": "success",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-17T13:45:57Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/50067376105",
+      "title": "Backup do banco"
+    },
+    {
+      "id": 50064449285,
+      "conclusion": "success",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-17T13:30:52Z",
+      "url": "https://github.com/camilamta275/fiscalize-mobile/actions/runs/50064449285",
+      "title": "Regressão"
+    }
+  ]
+}
